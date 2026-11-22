@@ -888,8 +888,10 @@ function renderFabricGrid() {
             }
         };
 
+        let thumbFoto = item.foto ? (item.foto.startsWith('thumb_') ? item.foto : 'thumb_' + item.foto) : null;
+
         let imgHtml = item.foto 
-            ? `<img src="img/fabrics/${item.foto}" class="fabric-img" alt="${item.nome}">`
+            ? `<img src="img/fabrics/${thumbFoto}" loading="lazy" class="fabric-img" alt="${item.nome}" onerror="this.src='img/fabrics/${item.foto}'">`
             : `<div class="fabric-img" style="background:#ccc; display:flex; align-items:center; justify-content:center; font-size:0.7rem;">No foto</div>`;
 
         const badgeClass = availableStock <= 1 ? 'fabric-stock-badge low' : 'fabric-stock-badge';
@@ -919,6 +921,10 @@ function showToast(msg) {
     }, 3000);
 }
 
+<<<<<<< Updated upstream
+=======
+/* APPLICAZIONE FOTO TESSUTO IN GRIGLIA 2x2 (4 FOTO) CON BORDI AMMORBITI */
+>>>>>>> Stashed changes
 function applyFabricToSelected(item, element) {
     if (!item.foto) return;
 
@@ -931,7 +937,30 @@ function applyFabricToSelected(item, element) {
     const patternElem = document.getElementById(patternId);
 
     if (patternElem) {
+<<<<<<< Updated upstream
         patternElem.innerHTML = `<image href="img/fabrics/${item.foto}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`;
+=======
+        patternElem.setAttribute('patternUnits', 'objectBoundingBox');
+        patternElem.setAttribute('width', '0.5');
+        patternElem.setAttribute('height', '0.5');
+
+        patternElem.innerHTML = `
+            <defs>
+                <filter id="blurBorders_${currentSelectedPart}" x="-10%" y="-10%" width="120%" height="120%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur"/>
+                    <feMerge>
+                        <feMergeNode in="blur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+            <image href="img/fabrics/${item.foto}" 
+                   width="100%" 
+                   height="100%" 
+                   preserveAspectRatio="xMidYMid slice" 
+                   filter="url(#blurBorders_${currentSelectedPart})"/>
+        `;
+>>>>>>> Stashed changes
     }
 
     renderFabricGrid();
