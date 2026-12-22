@@ -50,7 +50,7 @@ if (isset($data['access_token'])) {
     $_SESSION['user_name']  = $nome;
 
     // Lista email Amministratori
-    $admin_emails = ['sew4climb@gmail.com'];
+    $admin_emails = ['pietro.rogai09@gmail.com'];
 
     if (in_array($email, $admin_emails, true)) {
         $_SESSION['is_admin'] = true;
@@ -58,13 +58,10 @@ if (isset($data['access_token'])) {
     } else {
         $_SESSION['is_admin'] = false;
         
-        // Se è stata memorizzata una pagina di provenienza (index.php, configuratore.php, checkout.php, ecc.)
-        if (isset($_SESSION['redirect_after_login'])) {
-            $redirectTo = $_SESSION['redirect_after_login'];
-            unset($_SESSION['redirect_after_login']);
-            header('Location: ' . $redirectTo);
+        if (isset($_SESSION['carrello_configurazione'])) {
+            header('Location: checkout.php');
         } else {
-            header('Location: index.php');
+            header('Location: configuratore.php');
         }
     }
     exit;

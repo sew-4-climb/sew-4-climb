@@ -56,10 +56,6 @@ if (isset($pdo)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Configuratore Custom — Sew 4 Climb</title>
-    
-    <!-- Favicon 3 Montagne Colorate (Minimal) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%232c5e3b'/><path d='M18 72 L38 38 L58 72 Z' fill='%23c87d55'/><path d='M42 72 L62 42 L82 72 Z' fill='%23d4a359'/><path d='M28 72 L50 26 L72 72 Z' fill='%231e4228'/><path d='M50 26 L43 40 L50 37 L57 40 Z' fill='%23ffffff' opacity='0.9'/></svg>">
-
     <style>
         :root {
             --primary: #2c5e3b;
@@ -580,79 +576,13 @@ if (isset($pdo)) {
             opacity: 1;
             transform: translateY(0);
         }
-
-        /* --- OTTIMIZZAZIONE RESPONSIVE PER MOBILE --- */
-        @media (max-width: 768px) {
-            body {
-                height: auto;
-                min-height: 100vh;
-                overflow-x: hidden;
-                overflow-y: auto;
-            }
-
-            .header {
-                padding: 12px 16px;
-            }
-
-            .logo {
-                font-size: 1.1rem;
-            }
-
-            .main-container {
-                grid-template-columns: 1fr;
-                height: auto;
-                padding: 12px;
-                gap: 15px;
-            }
-
-            .preview-container {
-                height: 420px;
-                padding: 15px 10px;
-            }
-
-            .bag-stage {
-                width: 100%;
-                max-width: 320px;
-                height: 320px;
-            }
-
-            .view-controls {
-                top: 12px;
-                left: 50%;
-                transform: translateX(-50%);
-                width: 90%;
-                justify-content: center;
-                gap: 6px;
-            }
-
-            .btn-view {
-                padding: 8px 12px;
-                font-size: 0.75rem;
-            }
-
-            .nav-arrow.left { left: 8px; }
-            .nav-arrow.right { right: 8px; }
-            .nav-arrow.bottom { bottom: 12px; }
-
-            .panel {
-                padding: 20px 15px;
-            }
-
-            .grid-fabric {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 10px;
-            }
-
-            .fabric-img {
-                height: 75px;
-            }
-        }
     </style>
 </head>
 <body>
 
 <div class="header">
-    <a href="index.php" class="logo">SEW 4 CLIMB</a>
+    <a href="catalogo.php" class="logo">&larr; CATALOGO</a>
+    <span style="font-weight:800; font-size:0.95rem; color:var(--primary);">Sacchettino Grande (Boulder) — 45,00 €</span>
     <div class="nav-right">
         <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true): ?>
             <a href="admin.php" style="color:var(--primary); font-weight:bold; font-size:0.9rem; text-decoration:none;">&larr; Magazzino Admin</a>
@@ -697,7 +627,7 @@ if (isset($pdo)) {
         </button>
         
         <button type="button" class="nav-arrow right" onclick="toggleFrontBack()" title="Ruota Sacchetto" aria-label="Ruota Sacchetto">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
 
         <!-- FRECCIA IN BASSO (Guarda dal Basso con animazione X) -->
@@ -708,28 +638,28 @@ if (isset($pdo)) {
         <div class="bag-stage">
             <svg viewBox="0 0 400 500" id="svgBag">
                 <defs>
-                    <pattern id="pat_top_front" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#78909c"/></pattern>
-                    <pattern id="pat_top_back" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#78909c"/></pattern>
-                    <pattern id="pat_bottom_front" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#263238"/></pattern>
-                    <pattern id="pat_bottom_back" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#263238"/></pattern>
-                    <pattern id="pat_bottom_base" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#1e272c"/></pattern>
-                    <pattern id="pat_side_left" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#5d4037"/></pattern>
-                    <pattern id="pat_side_right" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#5d4037"/></pattern>
-                    <pattern id="pat_pocket" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#455a64"/></pattern>
-                    <pattern id="pat_brush" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#78909c"/></pattern>
-                    <pattern id="pat_tag" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#8d6e63"/></pattern>
-                    <pattern id="pat_zipper" patternUnits="userSpaceOnUse" width="100%" height="100%"><rect width="100%" height="100%" fill="#111111"/></pattern>
+                    <pattern id="pat_top_front" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#78909c"/></pattern>
+                    <pattern id="pat_top_back" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#78909c"/></pattern>
+                    <pattern id="pat_bottom_front" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#263238"/></pattern>
+                    <pattern id="pat_bottom_back" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#263238"/></pattern>
+                    <pattern id="pat_bottom_base" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#1e272c"/></pattern>
+                    <pattern id="pat_side_left" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#5d4037"/></pattern>
+                    <pattern id="pat_side_right" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#5d4037"/></pattern>
+                    <pattern id="pat_pocket" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#455a64"/></pattern>
+                    <pattern id="pat_brush" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#78909c"/></pattern>
+                    <pattern id="pat_tag" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#8d6e63"/></pattern>
+                    <pattern id="pat_zipper" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#111111"/></pattern>
                 </defs>
 
                 <!-- VISTA FRONTE -->
                 <g id="groupFront">
-                    <path class="interactive-part" d="M 45,70 L 80,75 L 65,420 L 30,410 Z" fill="url(#pat_side_left)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_left', 'Fianco Sinistro Etnico', 'pannello_laterale')"/>
-                    <path class="interactive-part" d="M 320,75 L 355,70 L 370,410 L 335,420 Z" fill="url(#pat_side_right)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_right', 'Fianco Destro Etnico', 'pannello_laterale')"/>
+                    <path class="interactive-part" d="M 45,70 L 80,75 L 65,420 L 30,410 Z" fill="url(#pat_side_left)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_left', 'Fianco Sinistro Etnico', 'sacchetto')"/>
+                    <path class="interactive-part" d="M 320,75 L 355,70 L 370,410 L 335,420 Z" fill="url(#pat_side_right)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_right', 'Fianco Destro Etnico', 'sacchetto')"/>
 
-                    <path class="interactive-part" d="M 80,75 L 320,75 L 335,250 L 65,250 Z" fill="url(#pat_top_front)" stroke="#333" stroke-width="1.5" onclick="selectPart('top_front', 'Parte Superiore Denim (Fronte)', 'pannello_frontale')"/>
+                    <path class="interactive-part" d="M 80,75 L 320,75 L 335,250 L 65,250 Z" fill="url(#pat_top_front)" stroke="#333" stroke-width="1.5" onclick="selectPart('top_front', 'Parte Superiore Denim (Fronte)', 'sacchetto')"/>
                     <line x1="200" y1="75" x2="200" y2="250" stroke="#37474f" stroke-width="2" stroke-dasharray="4,3"/>
 
-                    <path class="interactive-part" d="M 65,250 L 335,250 L 335,420 L 65,420 Z" fill="url(#pat_bottom_front)" stroke="#333" stroke-width="1.5" onclick="selectPart('bottom_front', 'Fondo Inferiore (Fronte)', 'pannello_frontale')"/>
+                    <path class="interactive-part" d="M 65,250 L 335,250 L 335,420 L 65,420 Z" fill="url(#pat_bottom_front)" stroke="#333" stroke-width="1.5" onclick="selectPart('bottom_front', 'Fondo Inferiore (Fronte)', 'sacchetto')"/>
 
                     <g id="element_pocket">
                         <path class="interactive-part" d="M 100,105 L 180,105 L 180,185 L 100,185 Z" fill="url(#pat_pocket)" stroke="#263238" stroke-width="2" onclick="selectPart('pocket', 'Accessorio: Taschina Frontale', 'acc_pocket')"/>
@@ -747,17 +677,17 @@ if (isset($pdo)) {
 
                 <!-- VISTA RETRO -->
                 <g id="groupBack" style="display: none;">
-                    <path class="interactive-part" d="M 45,70 L 80,75 L 65,420 L 30,410 Z" fill="url(#pat_side_left)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_left', 'Fianco Sinistro Etnico', 'pannello_laterale')"/>
-                    <path class="interactive-part" d="M 320,75 L 355,70 L 370,410 L 335,420 Z" fill="url(#pat_side_right)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_right', 'Fianco Destro Etnico', 'pannello_laterale')"/>
+                    <path class="interactive-part" d="M 45,70 L 80,75 L 65,420 L 30,410 Z" fill="url(#pat_side_left)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_left', 'Fianco Sinistro Etnico', 'sacchetto')"/>
+                    <path class="interactive-part" d="M 320,75 L 355,70 L 370,410 L 335,420 Z" fill="url(#pat_side_right)" stroke="#333" stroke-width="1.5" onclick="selectPart('side_right', 'Fianco Destro Etnico', 'sacchetto')"/>
 
-                    <path class="interactive-part" d="M 80,75 L 320,75 L 335,250 L 65,250 Z" fill="url(#pat_top_back)" stroke="#333" stroke-width="1.5" onclick="selectPart('top_back', 'Parte Superiore Denim (Retro)', 'pannello_frontale')"/>
+                    <path class="interactive-part" d="M 80,75 L 320,75 L 335,250 L 65,250 Z" fill="url(#pat_top_back)" stroke="#333" stroke-width="1.5" onclick="selectPart('top_back', 'Parte Superiore Denim (Retro)', 'sacchetto')"/>
 
                     <g id="element_tag" class="interactive-part" onclick="selectPart('tag', 'Accessorio: Etichetta in Pelle', 'acc_tag')">
                         <rect x="140" y="95" width="120" height="75" rx="4" fill="url(#pat_tag)" stroke="#4e342e" stroke-width="2"/>
-                        <text x="200" y="125" font-size="11" font-weight="bold" fill="#3e2723" text-anchor="middle">LEVI STRAUSS & CO.</text>
+                        <text x="200" y="125" font-size="11" font-weight="bold" fill="#3e2723" text-anchor="middle">LEVI STRAUSS &amp; CO.</text>
                     </g>
 
-                    <path class="interactive-part" d="M 65,250 L 335,250 L 335,420 L 65,420 Z" fill="url(#pat_bottom_back)" stroke="#333" stroke-width="1.5" onclick="selectPart('bottom_back', 'Fondo Inferiore (Retro)', 'pannello_frontale')"/>
+                    <path class="interactive-part" d="M 65,250 L 335,250 L 335,420 L 65,420 Z" fill="url(#pat_bottom_back)" stroke="#333" stroke-width="1.5" onclick="selectPart('bottom_back', 'Fondo Inferiore (Retro)', 'sacchetto')"/>
 
                     <g class="interactive-part" onclick="selectPart('zipper', 'Colore Cerniera Zip', 'cerniera')">
                         <rect x="100" y="280" width="200" height="14" rx="2" fill="url(#pat_zipper)"/>
@@ -772,7 +702,7 @@ if (isset($pdo)) {
                 <!-- VISTA DAL BASSO -->
                 <g id="groupBottom" style="display: none;">
                     <rect x="40" y="120" width="320" height="260" rx="60" fill="#1a1a1a" stroke="#333" stroke-width="3"/>
-                    <rect class="interactive-part" x="55" y="135" width="290" height="230" rx="45" fill="url(#pat_bottom_base)" stroke="#2c5e3b" stroke-width="3" onclick="selectPart('bottom_base', 'Base del Fondo (Vista dal Basso)', 'base')"/>
+                    <rect class="interactive-part" x="55" y="135" width="290" height="230" rx="45" fill="url(#pat_bottom_base)" stroke="#2c5e3b" stroke-width="3" onclick="selectPart('bottom_base', 'Base del Fondo (Vista dal Basso)', 'sacchetto')"/>
                     <rect x="65" y="145" width="270" height="210" rx="38" fill="none" stroke="#e0e0e0" stroke-width="2" stroke-dasharray="6,4"/>
                     <text x="200" y="255" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle" style="letter-spacing:1px; opacity:0.85;">BASE DEL FONDO INDIPENDENTE</text>
                 </g>
@@ -835,7 +765,7 @@ if (isset($pdo)) {
 const allStoffe = <?= json_encode($stoffe); ?>;
 
 let currentSelectedPart = 'top_front';
-let currentCategory = 'pannello_frontale';
+let currentCategory = 'sacchetto';
 let currentView = 'front';
 let userSelections = {}; 
 let isAnimating = false;
@@ -884,7 +814,7 @@ function applyViewVisibility(view) {
     } else if (view === 'bottom') {
         document.getElementById('groupBottom').style.display = 'block';
         document.getElementById('btnBottom').classList.add('active');
-        selectPart('bottom_base', 'Base del Fondo (Vista dal Basso)', 'base');
+        selectPart('bottom_base', 'Base del Fondo (Vista dal Basso)', 'sacchetto');
     }
 }
 
@@ -929,13 +859,8 @@ function renderFabricGrid() {
 
     let filtered = [];
 
-    // Mappatura compatibile con le nuove e vecchie chiavi di sezione
-    if (currentCategory === 'pannello_frontale') {
-        filtered = allStoffe.filter(s => s.sezione === 'pannello_frontale' || s.sezione === 'sacchetto' || s.sezione === 'superiore' || !s.sezione);
-    } else if (currentCategory === 'pannello_laterale') {
-        filtered = allStoffe.filter(s => s.sezione === 'pannello_laterale' || s.sezione === 'lati');
-    } else if (currentCategory === 'base') {
-        filtered = allStoffe.filter(s => s.sezione === 'base' || s.sezione === 'fondo');
+    if (currentCategory === 'sacchetto') {
+        filtered = allStoffe.filter(s => s.sezione === 'sacchetto' || s.sezione === 'superiore' || s.sezione === 'fondo' || s.sezione === 'lati' || !s.sezione);
     } else {
         filtered = allStoffe.filter(s => s.sezione === currentCategory);
     }
@@ -964,8 +889,10 @@ function renderFabricGrid() {
             }
         };
 
+        let thumbFoto = item.foto ? (item.foto.startsWith('thumb_') ? item.foto : 'thumb_' + item.foto) : null;
+
         let imgHtml = item.foto 
-            ? `<img src="img/fabrics/${item.foto}" class="fabric-img" alt="${item.nome}">`
+            ? `<img src="img/fabrics/${thumbFoto}" loading="lazy" class="fabric-img" alt="${item.nome}" onerror="this.src='img/fabrics/${item.foto}'">`
             : `<div class="fabric-img" style="background:#ccc; display:flex; align-items:center; justify-content:center; font-size:0.7rem;">No foto</div>`;
 
         const badgeClass = availableStock <= 1 ? 'fabric-stock-badge low' : 'fabric-stock-badge';
@@ -995,7 +922,7 @@ function showToast(msg) {
     }, 3000);
 }
 
-/* APPLICAZIONE FOTO TESSUTO IN STRETCH COVER SENZA PICCOLI QUADRATINI REPETUTI */
+/* APPLICAZIONE FOTO TESSUTO */
 function applyFabricToSelected(item, element) {
     if (!item.foto) return;
 
@@ -1008,11 +935,7 @@ function applyFabricToSelected(item, element) {
     const patternElem = document.getElementById(patternId);
 
     if (patternElem) {
-        // width="100%" height="100%" e preserveAspectRatio="none" consentono alla foto di distendersi/adattarsi al pannello
-        patternElem.setAttribute('patternUnits', 'userSpaceOnUse');
-        patternElem.setAttribute('width', '100%');
-        patternElem.setAttribute('height', '100%');
-        patternElem.innerHTML = `<image href="img/fabrics/${item.foto}" width="100%" height="100%" preserveAspectRatio="none"/>`;
+        patternElem.innerHTML = `<image href="img/fabrics/${item.foto}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`;
     }
 
     renderFabricGrid();
