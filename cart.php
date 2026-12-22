@@ -46,7 +46,7 @@ $cart = $_SESSION['cart'] ?? [];
     <?php if (empty($cart)): ?>
         <div class="empty-cart">
             <p style="font-size:1.1rem;">Il carrello è attualmente vuoto.</p>
-            <a href="configuratore.php" style="color:var(--primary); font-weight:bold; text-decoration:none;">Crea subito il tuo primo sacchetto custom &rarr;</a>
+            <a href="catalogo.php" style="color:var(--primary); font-weight:bold; text-decoration:none;">Vai al catalogo e crea il tuo primo prodotto custom &rarr;</a>
         </div>
     <?php else: ?>
         <?php foreach ($cart as $item): ?>
@@ -78,7 +78,7 @@ $cart = $_SESSION['cart'] ?? [];
 
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
             <a href="cart.php?action=clear" style="color:#c62828; font-size:0.88rem; font-weight:bold; text-decoration:none;">Svuota Carrello</a>
-            <a href="configuratore.php" style="color:var(--primary); font-size:0.9rem; font-weight:bold; text-decoration:none;">+ Aggiungi un altro sacchetto</a>
+            <a href="catalogo.php" style="color:var(--primary); font-size:0.9rem; font-weight:bold; text-decoration:none;">+ Aggiungi un altro prodotto</a>
         </div>
 
         <a href="checkout.php" class="btn-checkout">
@@ -87,7 +87,7 @@ $cart = $_SESSION['cart'] ?? [];
         </a>
     <?php endif; ?>
 
-    <a href="configuratore.php" class="back-link">&larr; Torna al Configuratore</a>
+    <a href="index.php" class="back-link">&larr; Torna alla Home</a>
 </div>
 
 </body>

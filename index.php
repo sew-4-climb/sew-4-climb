@@ -8,7 +8,7 @@ if (session_status() === PHP_SESSION_NONE) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sew 4 Climb — Chi Siamo | Chalk Bag Uniche e Sostenibili</title>
+    <title>Sew 4 Climb — Chi Siamo | Creazioni Uniche e Sostenibili</title>
     <style>
         :root {
             --primary: #2c5e3b;
@@ -240,7 +240,7 @@ if (session_status() === PHP_SESSION_NONE) {
 <body>
 
 <?php if (isset($_GET['added'])): ?>
-    <div class="alert-toast">✓ Il tuo sacchetto custom è stato aggiunto al carrello! Clicca sull'icona in alto a destra per vederlo.</div>
+    <div class="alert-toast">✓ Il tuo prodotto custom è stato aggiunto al carrello! Clicca sull'icona in alto a destra per vederlo.</div>
 <?php endif; ?>
 
 <?php include __DIR__ . '/header.php'; ?>
@@ -249,7 +249,7 @@ if (session_status() === PHP_SESSION_NONE) {
 <div class="hero-parallax">
     <div class="hero-content">
         <h1>Ogni tessuto ha una storia.<br>Tu crei il suo futuro.</h1>
-        <p>Chalk bag uniche da arrampicata nate dal recupero di denim vintage, eccedenze sartoriali e tessuti unici. Disegna il tuo pezzo irripetibile con Sew 4 Climb.</p>
+        <p>Sacchetti da arrampicata e accessori unici nati dal recupero di denim vintage, eccedenze sartoriali e tessuti selezionati. Disegna il tuo pezzo irripetibile con Sew 4 Climb.</p>
         <a href="catalogo.php" class="btn-cta-giant">
             <span>Esplora il Catalogo</span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -276,7 +276,7 @@ if (session_status() === PHP_SESSION_NONE) {
         <div class="block-text">
             <span class="badge-tag">Sartoria Artigianale</span>
             <h2>Fatto a Mano Pezzo dopo Pezzo.</h2>
-            <p>I nostri sacchetti vengono assemblati e cuciti a mano nel laboratorio artigianale, unendo parti di vera stoffa vintage e jeans di recupero con massima cura dei dettagli.</p>
+            <p>I nostri prodotti vengono assemblati e cuciti a mano nel laboratorio artigianale, unendo parti di vera stoffa vintage e jeans di recupero con massima cura dei dettagli.</p>
             <p>Dalle cuciture rinforzate all'inserimento delle cerniere e delle etichette in pelle, ogni passaggio garantisce resistenza e stile inconfondibile.</p>
         </div>
         <div class="img-frame">
@@ -289,7 +289,7 @@ if (session_status() === PHP_SESSION_NONE) {
 <div class="banner-parallax">
     <div class="banner-parallax-content">
         <h2>Un Prodotto Artigianale, 100% Tuo.</h2>
-        <p>Scegli la parte superiore, il fondo, i lati etnici, il colore della cerniera zip e aggiungi gli accessori che desideri.</p>
+        <p>Scegli i pannelli, gli abbinamenti di tessuto, il colore delle cerniere zip e aggiungi gli accessori che desideri.</p>
     </div>
 </div>
 
@@ -306,7 +306,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
             </div>
             <h3>Zero Spreco</h3>
-            <p>Riduciamo l'impatto ambientale trasformando scarti tessili in attrezzatura da bouldering di altissima qualità.</p>
+            <p>Riduciamo l'impatto ambientale trasformando scarti tessili in attrezzatura e accessori per arrampicatori di altissima qualità.</p>
         </div>
 
         <div class="card-item">
@@ -314,7 +314,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
             <h3>Fatto a Mano</h3>
-            <p>Ogni chalk bag è assemblata e cucita artigianalmente garantendo massimo rinforzo sulle cuciture sottoposte a sforzo.</p>
+            <p>Ogni creazione è assemblata e cucita artigianalmente garantendo massimo rinforzo sulle cuciture sottoposte a sforzo.</p>
         </div>
 
         <div class="card-item">
@@ -322,7 +322,7 @@ if (session_status() === PHP_SESSION_NONE) {
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
             </div>
             <h3>Pezzo Unico</h3>
-            <p>Grazie alla combinazione delle varie stoffe del magazzino, nessun altro climber sulla parete avrà un sacchetto uguale al tuo.</p>
+            <p>Grazie alla combinazione delle varie stoffe del magazzino, nessun altro climber avrà un pezzo uguale al tuo.</p>
         </div>
     </div>
 </div>
@@ -330,17 +330,17 @@ if (session_status() === PHP_SESSION_NONE) {
 <!-- CALL TO ACTION FINALE -->
 <div class="cta-section">
     <div class="cta-container">
-        <h2>Pronto a creare la tua Chalk Bag?</h2>
-        <p>Entra nel configuratore interattivo, seleziona i tessuti presenti nel magazzino e personalizza il tuo sacchetto passo dopo passo.</p>
-        <a href="configuratore.php" class="btn-cta-giant">
-            <span>Configura Ora il Tuo Sacchetto</span>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <h2>Pronto a creare il tuo pezzo unico?</h2>
+        <p>Scegli un modello dal catalogo, entra nel configuratore interattivo e personalizzalo passo dopo passo con i tessuti del magazzino.</p>
+        <a href="catalogo.php" class="btn-cta-giant">
+            <span>Esplora il Catalogo</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
     </div>
 </div>
 
 <div class="footer">
-    &copy; 2026 Sew 4 Climb — Sacchetti per arrampicata creati con materiali riciclati e denim di recupero.
+    &copy; 2026 Sew 4 Climb — Accessori e sacchetti per arrampicata creati con materiali riciclati e denim di recupero.
 </div>
 
 </body>

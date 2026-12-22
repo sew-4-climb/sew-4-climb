@@ -257,13 +257,15 @@ if (isset($pdo) && $pdo !== null) {
     }
 }
 
-$gruppi = ['principali' => [], 'cerniere' => [], 'accessori' => []];
+$gruppi = ['principali' => [], 'cerniere' => [], 'accessori' => [], 'bottoni' => []];
 foreach ($stoffe as $st) {
     $sec = $st['sezione'];
     if (in_array($sec, ['pannello_frontale', 'pannello_laterale', 'base', 'sacchetto'])) {
         $gruppi['principali'][] = $st;
     } elseif ($sec === 'cerniera') {
         $gruppi['cerniere'][] = $st;
+    } elseif ($sec === 'acc_bottone') {
+        $gruppi['bottoni'][] = $st;
     } else {
         $gruppi['accessori'][] = $st;
     }
@@ -311,6 +313,7 @@ function renderTabellaStoffe($lista) {
                                 elseif ($sec === 'pannello_frontale') echo '<span class="badge badge-sacchetto">Pannello Frontale</span>';
                                 elseif ($sec === 'pannello_laterale') echo '<span class="badge badge-sacchetto">Pannello Laterale</span>';
                                 elseif ($sec === 'base') echo '<span class="badge badge-sacchetto">Base / Fondo</span>';
+                                elseif ($sec === 'acc_bottone') echo '<span class="badge badge-acc">Bottone</span>';
                                 elseif (strpos($sec, 'acc_') === 0) echo '<span class="badge badge-acc">Accessorio</span>';
                                 else echo '<span class="badge badge-sacchetto">'.htmlspecialchars($sec).'</span>';
                             ?>
@@ -466,6 +469,7 @@ function renderTabellaStoffe($lista) {
                         <label class="checkbox-label"><input type="checkbox" name="sezioni[]" value="acc_brush"> 5. Porta Spazzolina</label>
                         <label class="checkbox-label"><input type="checkbox" name="sezioni[]" value="acc_tag"> 6. Etichetta Pelle</label>
                         <label class="checkbox-label"><input type="checkbox" name="sezioni[]" value="cerniera"> 7. Cerniera Zip</label>
+                        <label class="checkbox-label"><input type="checkbox" name="sezioni[]" value="acc_bottone"> 8. Bottone a Pressione</label>
                     </div>
                 </div>
 
@@ -529,6 +533,11 @@ function renderTabellaStoffe($lista) {
             <h3>✂️ Settore Accessori (<?= count($gruppi['accessori']) ?>)</h3>
         </div>
         <?php renderTabellaStoffe($gruppi['accessori']); ?>
+
+        <div class="section-header" style="margin-top: 35px;">
+            <h3>🔘 Settore Bottoni a Pressione (<?= count($gruppi['bottoni']) ?>)</h3>
+        </div>
+        <?php renderTabellaStoffe($gruppi['bottoni']); ?>
     </div>
 </div>
 

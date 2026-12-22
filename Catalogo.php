@@ -93,6 +93,28 @@ if (session_status() === PHP_SESSION_NONE) {
             color: white;
             text-align: center;
             padding: 20px;
+            overflow: hidden;
+        }
+        .card-visual img.real-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+        }
+        .card-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(255,255,255,0.95);
+            color: #1a1a1a;
+            font-size: 0.68rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+            z-index: 2;
         }
         .card-badge {
             position: absolute;
@@ -110,6 +132,83 @@ if (session_status() === PHP_SESSION_NONE) {
         .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
         .card-head h3 { margin: 0; font-size: 1.05rem; font-weight: 800; }
         .card-price { font-weight: 900; color: var(--primary); font-size: 0.92rem; white-space: nowrap; }
+
+        /* Recensioni con moschettoni e menu a tendina scorrevole */
+        .reviews-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f7f4ee;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 20px;
+            padding: 4px 10px;
+            margin-top: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: background 0.2s ease;
+            width: fit-content;
+        }
+        .reviews-toggle:hover { background: #ebe5d9; }
+        .carabiners {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+        .carabiner-icon {
+            width: 15px;
+            height: 15px;
+            display: inline-block;
+        }
+        .reviews-chevron {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            transition: transform 0.25s ease;
+        }
+        .reviews-toggle.open .reviews-chevron {
+            transform: rotate(180deg);
+        }
+        .reviews-dropdown {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, opacity 0.25s ease, margin 0.25s ease;
+            opacity: 0;
+            background: #fbf9f5;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.07);
+        }
+        .reviews-dropdown.open {
+            max-height: 190px;
+            overflow-y: auto;
+            opacity: 1;
+            margin-top: 10px;
+            padding: 10px 12px;
+        }
+        .review-item {
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(0,0,0,0.09);
+            font-size: 0.78rem;
+            line-height: 1.45;
+        }
+        .review-item:last-child { border-bottom: none; padding-bottom: 2px; }
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3px;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .review-text { margin: 0; color: var(--text-muted); }
+        .review-note {
+            margin: 6px 0 0;
+            font-size: 0.7rem;
+            color: #777;
+            font-style: italic;
+            text-align: center;
+        }
+
         .card-desc { color: var(--text-muted); font-size: 0.85rem; margin: 10px 0 16px; flex: 1; line-height: 1.5; }
         .card-foot {
             border-top: 1px solid rgba(0,0,0,0.06);
@@ -156,6 +255,40 @@ if (session_status() === PHP_SESSION_NONE) {
             cursor: pointer;
             opacity: 0.72;
             transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+            padding: 0;
+        }
+        .thumb-btn img.real-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .thumb-btn.active { border-color: var(--primary); opacity: 1; transform: scale(1.04); }
+        .main-visual {
+            flex: 1;
+            min-height: 460px;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            position: relative;
+            box-shadow: 0 18px 36px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .main-visual img.real-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
         }
         .thumb-btn.active { border-color: var(--primary); opacity: 1; transform: scale(1.04); }
         .main-visual {
@@ -243,10 +376,13 @@ if (session_status() === PHP_SESSION_NONE) {
             <div class="gallery">
                 <div class="thumbs" id="detailThumbs"></div>
                 <div class="main-visual" id="detailMainVisual">
+                    <img id="detailMainImg" class="real-photo" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('detailPlaceholder').style.display='block';" onload="this.style.display='block'; document.getElementById('detailPlaceholder').style.display='none';">
                     <span class="card-badge" id="detailBadge" style="top:18px; left:18px; font-size:0.75rem;"></span>
-                    <div id="detailEmoji" style="font-size:4.8rem; margin-bottom:14px;"></div>
-                    <div id="detailViewLabel" style="font-size:1.8rem; font-weight:900; text-transform:uppercase;"></div>
-                    <div id="detailViewSub" style="font-size:0.95rem; opacity:0.9; margin-top:8px;"></div>
+                    <div id="detailPlaceholder">
+                        <div id="detailEmoji" style="font-size:4.8rem; margin-bottom:14px;"></div>
+                        <div id="detailViewLabel" style="font-size:1.8rem; font-weight:900; text-transform:uppercase;"></div>
+                        <div id="detailViewSub" style="font-size:0.95rem; opacity:0.9; margin-top:8px;"></div>
+                    </div>
                 </div>
             </div>
 
@@ -254,12 +390,13 @@ if (session_status() === PHP_SESSION_NONE) {
                 <div class="eyebrow" id="detailCat"></div>
                 <h1 id="detailTitle"></h1>
                 <div class="detail-price" id="detailPrice"></div>
+                <div id="detailReviewsWrap" style="margin-top:12px;"></div>
                 <p id="detailDesc" style="color:var(--text-muted); font-size:0.98rem; line-height:1.65; margin-top:18px;"></p>
 
                 <div class="specs-row" id="detailSpecs"></div>
 
                 <a id="detailConfigLink" href="configuratore.php" class="btn-config">
-                    <span>Configura il tuo</span>
+                    <span>Configura</span>
                     <span>&rarr;</span>
                 </a>
                 <p style="font-size:0.78rem; color:#666; text-align:center; margin:10px 0 26px;">
@@ -306,9 +443,15 @@ const products = [
             'Passanti posteriori per cintura o moschettone'
         ],
         views: [
-            { label: 'Fronte', sub: 'Taglio classico con etichetta in pelle', bg: 'linear-gradient(135deg, #2c5e3b, #1d3f27)' },
-            { label: 'Retro', sub: 'Tasca opzionale con zip', bg: 'linear-gradient(135deg, #3c5443, #233328)' },
-            { label: 'Fondo', sub: 'Base piatta rinforzata', bg: 'linear-gradient(135deg, #4b5d50, #2b382f)' }
+            { label: 'Fronte', sub: 'Taglio classico con etichetta in pelle', bg: 'linear-gradient(135deg, #2c5e3b, #1d3f27)', img: 'img/catalogo/piccolo-fronte.jpg' },
+            { label: 'Retro', sub: 'Tasca opzionale con zip', bg: 'linear-gradient(135deg, #3c5443, #233328)', img: 'img/catalogo/piccolo-retro.jpg' },
+            { label: 'Fondo', sub: 'Base piatta rinforzata', bg: 'linear-gradient(135deg, #4b5d50, #2b382f)', img: 'img/catalogo/piccolo-fondo.jpg' }
+        ],
+        rating: 4.9,
+        reviews: [
+            { author: 'Giulia M.', score: 5, text: 'Leggerissimo in falesia e la magnesite non esce mai.' },
+            { author: 'Luca R.', score: 5, text: 'Abbinamento denim e velluto fantastico, cuciture solidissime.' },
+            { author: 'Matteo P.', score: 4, text: 'Comodo e ben rifinito, la taschina zip è utilissima.' }
         ]
     },
     {
@@ -330,9 +473,14 @@ const products = [
             'Fibbie laterali robuste per chiusura ermetica'
         ],
         views: [
-            { label: 'Fronte', sub: 'Denim, etichetta & fascia etnica', bg: 'linear-gradient(135deg, #153e66, #0d2742)' },
-            { label: 'Retro', sub: 'Tasca segreta a tutta larghezza con zip', bg: 'linear-gradient(135deg, #6e1d24, #3d1014)' },
-            { label: 'Fianco', sub: 'Costola morbida e fibbia roll-top', bg: 'linear-gradient(135deg, #334155, #1e293b)' }
+            { label: 'Fronte', sub: 'Denim, etichetta & fascia etnica', bg: 'linear-gradient(135deg, #153e66, #0d2742)', img: 'img/catalogo/grande-fronte.jpg' },
+            { label: 'Retro', sub: 'Tasca segreta a tutta larghezza con zip', bg: 'linear-gradient(135deg, #6e1d24, #3d1014)', img: 'img/catalogo/grande-retro.jpg' },
+            { label: 'Fianco', sub: 'Costola morbida e fibbia roll-top', bg: 'linear-gradient(135deg, #334155, #1e293b)', img: 'img/catalogo/grande-fianco.jpg' }
+        ],
+        rating: 5.0,
+        reviews: [
+            { author: 'Sara T.', score: 5, text: 'Capientissimo per il boulder, sta in piedi benissimo senza ribaltarsi!' },
+            { author: 'Davide B.', score: 5, text: 'Chiusura roll-top perfetta, zero polvere nello zaino.' }
         ]
     },
     {
@@ -354,9 +502,14 @@ const products = [
             'Completamente personalizzabile negli abbinamenti'
         ],
         views: [
-            { label: 'Chiuso', sub: 'Profilo compatto da tasca', bg: 'linear-gradient(135deg, #6e472b, #452b18)' },
-            { label: 'Aperto', sub: 'Vano cartine, zip filtri & tasca principale', bg: 'linear-gradient(135deg, #8a5a36, #573720)' },
-            { label: 'Cuciture', sub: 'Fodera interna e bordo ribattuto', bg: 'linear-gradient(135deg, #5c4033, #36241c)' }
+            { label: 'Chiuso', sub: 'Profilo compatto da tasca', bg: 'linear-gradient(135deg, #6e472b, #452b18)', img: 'img/catalogo/portatabacco-chiuso.jpg' },
+            { label: 'Aperto', sub: 'Vano cartine, zip filtri & tasca principale', bg: 'linear-gradient(135deg, #8a5a36, #573720)', img: 'img/catalogo/portatabacco-aperto.jpg' },
+            { label: 'Cuciture', sub: 'Fodera interna e bordo ribattuto', bg: 'linear-gradient(135deg, #5c4033, #36241c)', img: 'img/catalogo/portatabacco-cuciture.jpg' }
+        ],
+        rating: 4.8,
+        reviews: [
+            { author: 'Elena V.', score: 5, text: 'Compatto e super resistente, adoro la tasca zip per i filtri.' },
+            { author: 'Niccolò F.', score: 5, text: 'Bel regalo artigianale, ogni pezzo ha la sua storia.' }
         ]
     },
     {
@@ -376,14 +529,67 @@ const products = [
             'Stessa filosofia artigianale fatta a mano in Italia'
         ],
         views: [
-            { label: 'Prototipi', sub: 'Marsupi, Astucci & Borse', bg: 'linear-gradient(135deg, #5c554d, #3a3530)' },
-            { label: 'Materiali', sub: 'Denim grezzo & tappezzeria', bg: 'linear-gradient(135deg, #4b4741, #2e2b27)' }
+            { label: 'Prototipi', sub: 'Marsupi, Astucci & Borse', bg: 'linear-gradient(135deg, #5c554d, #3a3530)', img: 'img/catalogo/futuri-prototipi.jpg' },
+            { label: 'Materiali', sub: 'Denim grezzo & tappezzeria', bg: 'linear-gradient(135deg, #4b4741, #2e2b27)', img: 'img/catalogo/futuri-materiali.jpg' }
         ],
-        comingSoon: true
+        comingSoon: true,
+        rating: 0,
+        reviews: []
     }
 ];
 
 let currentProduct = null;
+
+function renderCarabiners(score, max = 5) {
+    let html = '<span class="carabiners" aria-label="' + score + ' su ' + max + ' moschettoni">';
+    const filled = Math.round(score);
+    for (let i = 1; i <= max; i++) {
+        const color = i <= filled ? '#2c5e3b' : '#c9c2b5';
+        html += `<svg class="carabiner-icon" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3c-3.5 0-5.5 2.3-5.5 6.2 0 4.8 1.5 11.8 5.5 11.8 3.2 0 5.5-2.6 5.5-6.2 0-1.6-.4-3.1-1-4.3"/>
+            <line x1="16.2" y1="6.2" x2="14.2" y2="10.8" stroke-width="2.3"/>
+        </svg>`;
+    }
+    html += '</span>';
+    return html;
+}
+
+function buildReviewsMarkup(p, scopeId) {
+    const count = p.reviews ? p.reviews.length : 0;
+    if (count === 0) {
+        return `<div style="font-size:0.76rem; color:#888; margin-top:8px;">Nessuna recensione ancora</div>`;
+    }
+    const itemsHtml = p.reviews.map(r => `
+        <div class="review-item">
+            <div class="review-header">
+                <span>${r.author}</span>
+                ${renderCarabiners(r.score)}
+            </div>
+            <p class="review-text">${r.text}</p>
+        </div>
+    `).join('');
+
+    return `
+        <button type="button" class="reviews-toggle" onclick="toggleReviews(event, '${scopeId}')">
+            ${renderCarabiners(p.rating)}
+            <span>${p.rating.toFixed(1)} (${count})</span>
+            <span class="reviews-chevron">▼</span>
+        </button>
+        <div class="reviews-dropdown" id="rev-${scopeId}" onclick="event.stopPropagation()">
+            ${itemsHtml}
+            <p class="review-note">Potrai lasciare la tua recensione al termine dell'ordine.</p>
+        </div>
+    `;
+}
+
+function toggleReviews(event, scopeId) {
+    event.stopPropagation();
+    const btn = event.currentTarget;
+    const panel = document.getElementById('rev-' + scopeId);
+    if (!panel) return;
+    btn.classList.toggle('open');
+    panel.classList.toggle('open');
+}
 
 function renderCatalog(filter, btn) {
     if (btn) {
@@ -400,6 +606,7 @@ function renderCatalog(filter, btn) {
         card.onclick = () => openDetail(p.id);
         card.innerHTML = `
             <div class="card-visual" style="background: linear-gradient(135deg, ${p.color}dd, ${p.color});">
+                <img class="real-photo" src="${p.views[0].img}" alt="${p.title}" style="display:none;" onerror="this.style.display='none'" onload="this.style.display='block'">
                 <span class="card-badge">${p.tag}</span>
                 <div style="font-size:3.2rem; margin-bottom:8px;">${p.emoji}</div>
                 <strong style="text-transform:uppercase; font-size:0.9rem;">${p.title}</strong>
@@ -409,6 +616,7 @@ function renderCatalog(filter, btn) {
                     <h3>${p.title}</h3>
                     <span class="card-price">${p.price}</span>
                 </div>
+                ${buildReviewsMarkup(p, 'card-' + p.id)}
                 <p class="card-desc">${p.shortDesc}</p>
                 <div class="card-foot">
                     <span>Scopri il modello</span>
@@ -428,6 +636,7 @@ function openDetail(id) {
     document.getElementById('detailCat').innerText = p.catLabel + ' • Upcycled in Italy';
     document.getElementById('detailTitle').innerText = p.title;
     document.getElementById('detailPrice').innerText = p.price;
+    document.getElementById('detailReviewsWrap').innerHTML = buildReviewsMarkup(p, 'detail-' + p.id);
     document.getElementById('detailDesc').innerText = p.fullDesc;
     document.getElementById('detailBadge').innerText = p.tag;
     document.getElementById('detailEmoji').innerText = p.emoji;
@@ -439,9 +648,18 @@ function openDetail(id) {
     if (p.comingSoon) {
         link.href = 'donazioni.php';
         link.innerHTML = '<span>Dona una stoffa per la priorità</span><span>&rarr;</span>';
+    } else if (p.id === 'sacchetto-grande') {
+        link.href = 'configuratore.php';
+        link.innerHTML = '<span>Configura</span><span>&rarr;</span>';
+    } else if (p.id === 'sacchetto-piccolo') {
+        link.href = 'configuratore_piccolo.php';
+        link.innerHTML = '<span>Configura</span><span>&rarr;</span>';
+    } else if (p.id === 'portatabacco') {
+        link.href = 'configuratore_portatabacco.php';
+        link.innerHTML = '<span>Configura</span><span>&rarr;</span>';
     } else {
         link.href = 'configuratore.php?modello=' + encodeURIComponent(p.id);
-        link.innerHTML = '<span>Configura il tuo</span><span>&rarr;</span>';
+        link.innerHTML = '<span>Configura</span><span>&rarr;</span>';
     }
 
     const thumbs = document.getElementById('detailThumbs');
@@ -451,7 +669,7 @@ function openDetail(id) {
         b.type = 'button';
         b.className = 'thumb-btn' + (idx === 0 ? ' active' : '');
         b.style.background = v.bg;
-        b.innerText = v.label;
+        b.innerHTML = `<img class="real-photo" src="${v.img}" alt="${v.label}" style="display:none;" onerror="this.style.display='none'" onload="this.style.display='block'"><span>${v.label}</span>`;
         b.onclick = () => selectView(idx);
         thumbs.appendChild(b);
     });
@@ -468,6 +686,12 @@ function selectView(idx) {
     document.getElementById('detailMainVisual').style.background = v.bg;
     document.getElementById('detailViewLabel').innerText = v.label;
     document.getElementById('detailViewSub').innerText = v.sub;
+
+    const mainImg = document.getElementById('detailMainImg');
+    document.getElementById('detailPlaceholder').style.display = 'block';
+    mainImg.style.display = 'none';
+    mainImg.src = v.img;
+
     document.querySelectorAll('.thumb-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
 }
 

@@ -4,9 +4,37 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $inviato = false;
+$errore_invio = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) {
-    // Qui puoi collegare in futuro mail() o il salvataggio in database
-    $inviato = true;
+    $nome = trim($_POST['nome'] ?? '');
+    $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $tipo_tessuto = trim($_POST['tipo_tessuto'] ?? '');
+    $quantita = trim($_POST['quantita'] ?? '');
+    $note = trim($_POST['note'] ?? '');
+
+    if ($nome && $email && $tipo_tessuto && $quantita) {
+        $to = 'sew4climb@gmail.com';
+        $subject = 'Nuova proposta donazione stoffa — Sew 4 Climb';
+
+        $message = "Hai ricevuto una nuova proposta di donazione dal sito:\n\n";
+        $message .= "Nome: {$nome}\n";
+        $message .= "Email di contatto: {$email}\n";
+        $message .= "Tipologia di tessuto: {$tipo_tessuto}\n";
+        $message .= "Quantità indicativa: {$quantita}\n";
+        $message .= "Note / Descrizione:\n" . ($note !== '' ? $note : 'Nessuna nota aggiunta') . "\n";
+
+        $headers = "From: Sew 4 Climb <sew4climb@gmail.com>\r\n";
+        $headers .= "Reply-To: {$email}\r\n";
+        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+
+        if (@mail($to, $subject, $message, $headers)) {
+            $inviato = true;
+        } else {
+            $errore_invio = true;
+        }
+    } else {
+        $errore_invio = true;
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -149,6 +177,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) 
 
     <?php if ($inviato): ?>
         <div class="success-box">✓ Grazie per il tuo contributo! Abbiamo ricevuto la tua proposta di donazione e ti contatteremo al più presto.</div>
+    <?php elseif ($errore_invio): ?>
+        <div class="success-box" style="background:#ffebee; color:#c62828; border-color:#ef9a9a;">✕ Non è stato possibile inviare la richiesta. Controlla i dati inseriti o riprova più tardi.</div>
     <?php endif; ?>
 
     <div class="form-card">

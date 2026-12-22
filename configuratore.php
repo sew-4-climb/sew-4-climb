@@ -581,9 +581,10 @@ if (isset($pdo)) {
 <body>
 
 <div class="header">
-    <a href="index.php" class="logo">SEW 4 CLIMB</a>
+    <a href="catalogo.php" class="logo">&larr; CATALOGO</a>
+    <span style="font-weight:800; font-size:0.95rem; color:var(--primary);">Sacchettino Grande (Boulder) — 45,00 €</span>
     <div class="nav-right">
-        <?php if (isset($_SESSION['is_admin']) &&$_SESSION['is_admin'] === true): ?>
+        <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true): ?>
             <a href="admin.php" style="color:var(--primary); font-weight:bold; font-size:0.9rem; text-decoration:none;">&larr; Magazzino Admin</a>
         <?php endif; ?>
         
@@ -683,7 +684,7 @@ if (isset($pdo)) {
 
                     <g id="element_tag" class="interactive-part" onclick="selectPart('tag', 'Accessorio: Etichetta in Pelle', 'acc_tag')">
                         <rect x="140" y="95" width="120" height="75" rx="4" fill="url(#pat_tag)" stroke="#4e342e" stroke-width="2"/>
-                        <text x="200" y="125" font-size="11" font-weight="bold" fill="#3e2723" text-anchor="middle">LEVI STRAUSS & CO.</text>
+                        <text x="200" y="125" font-size="11" font-weight="bold" fill="#3e2723" text-anchor="middle">LEVI STRAUSS &amp; CO.</text>
                     </g>
 
                     <path class="interactive-part" d="M 65,250 L 335,250 L 335,420 L 65,420 Z" fill="url(#pat_bottom_back)" stroke="#333" stroke-width="1.5" onclick="selectPart('bottom_back', 'Fondo Inferiore (Retro)', 'sacchetto')"/>
@@ -921,10 +922,7 @@ function showToast(msg) {
     }, 3000);
 }
 
-<<<<<<< Updated upstream
-=======
-/* APPLICAZIONE FOTO TESSUTO IN GRIGLIA 2x2 (4 FOTO) CON BORDI AMMORBITI */
->>>>>>> Stashed changes
+/* APPLICAZIONE FOTO TESSUTO */
 function applyFabricToSelected(item, element) {
     if (!item.foto) return;
 
@@ -937,30 +935,7 @@ function applyFabricToSelected(item, element) {
     const patternElem = document.getElementById(patternId);
 
     if (patternElem) {
-<<<<<<< Updated upstream
         patternElem.innerHTML = `<image href="img/fabrics/${item.foto}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`;
-=======
-        patternElem.setAttribute('patternUnits', 'objectBoundingBox');
-        patternElem.setAttribute('width', '0.5');
-        patternElem.setAttribute('height', '0.5');
-
-        patternElem.innerHTML = `
-            <defs>
-                <filter id="blurBorders_${currentSelectedPart}" x="-10%" y="-10%" width="120%" height="120%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur"/>
-                    <feMerge>
-                        <feMergeNode in="blur"/>
-                        <feMergeNode in="SourceGraphic"/>
-                    </feMerge>
-                </filter>
-            </defs>
-            <image href="img/fabrics/${item.foto}" 
-                   width="100%" 
-                   height="100%" 
-                   preserveAspectRatio="xMidYMid slice" 
-                   filter="url(#blurBorders_${currentSelectedPart})"/>
-        `;
->>>>>>> Stashed changes
     }
 
     renderFabricGrid();
