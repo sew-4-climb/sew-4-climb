@@ -8,7 +8,7 @@ if (session_status() === PHP_SESSION_NONE) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sew 4 Climb — Chalk Bag Uniche e Sostenibili</title>
+    <title>Sew 4 Climb — Chi Siamo | Chalk Bag Uniche e Sostenibili</title>
     <style>
         :root {
             --primary: #2c5e3b;
@@ -28,78 +28,6 @@ if (session_status() === PHP_SESSION_NONE) {
             color: var(--text-dark);
             overflow-x: hidden;
             line-height: 1.6;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 18px 40px;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid rgba(0,0,0,0.08);
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-
-        .logo {
-            font-size: 1.4rem;
-            font-weight: 900;
-            letter-spacing: 2px;
-            color: var(--text-dark);
-            text-decoration: none;
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: var(--text-dark);
-            font-weight: 600;
-            font-size: 0.95rem;
-        }
-
-        .cart-icon {
-            position: relative;
-            display: flex;
-            align-items: center;
-            color: var(--text-dark);
-            text-decoration: none;
-            margin-right: 5px;
-        }
-
-        .cart-badge {
-            position: absolute;
-            top: -8px;
-            right: -10px;
-            background: #e53935;
-            color: white;
-            border-radius: 50%;
-            padding: 2px 6px;
-            font-size: 0.7rem;
-            font-weight: bold;
-        }
-
-        .btn-nav {
-            background-color: var(--primary);
-            color: white !important;
-            padding: 10px 22px;
-            border-radius: 30px;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(44, 94, 59, 0.25);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-nav:hover {
-            background-color: var(--primary-dark);
-            transform: translateY(-2px);
         }
 
         .alert-toast {
@@ -225,22 +153,9 @@ if (session_status() === PHP_SESSION_NONE) {
             margin: 60px 0;
         }
 
-        .banner-parallax-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .banner-parallax-content h2 {
-            font-size: 2.8rem;
-            font-weight: 800;
-            margin-bottom: 20px;
-        }
-
-        .banner-parallax-content p {
-            font-size: 1.2rem;
-            opacity: 0.95;
-            margin-bottom: 30px;
-        }
+        .banner-parallax-content { max-width: 800px; margin: 0 auto; }
+        .banner-parallax-content h2 { font-size: 2.8rem; font-weight: 800; margin-bottom: 20px; }
+        .banner-parallax-content p { font-size: 1.2rem; opacity: 0.95; margin-bottom: 30px; }
 
         .grid-cards {
             display: grid;
@@ -263,21 +178,9 @@ if (session_status() === PHP_SESSION_NONE) {
             box-shadow: 0 15px 35px rgba(0,0,0,0.08);
         }
 
-        .card-icon {
-            margin-bottom: 20px;
-            color: var(--primary);
-        }
-
-        .card-item h3 {
-            font-size: 1.3rem;
-            margin-bottom: 12px;
-        }
-
-        .card-item p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin: 0;
-        }
+        .card-icon { margin-bottom: 20px; color: var(--primary); }
+        .card-item h3 { font-size: 1.3rem; margin-bottom: 12px; }
+        .card-item p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
 
         .cta-section {
             background: #111;
@@ -287,23 +190,9 @@ if (session_status() === PHP_SESSION_NONE) {
             position: relative;
         }
 
-        .cta-container {
-            max-width: 850px;
-            margin: 0 auto;
-        }
-
-        .cta-container h2 {
-            font-size: 3.2rem;
-            font-weight: 900;
-            margin-bottom: 25px;
-            letter-spacing: -1px;
-        }
-
-        .cta-container p {
-            font-size: 1.2rem;
-            color: #aaa;
-            margin-bottom: 45px;
-        }
+        .cta-container { max-width: 850px; margin: 0 auto; }
+        .cta-container h2 { font-size: 3.2rem; font-weight: 900; margin-bottom: 25px; letter-spacing: -1px; }
+        .cta-container p { font-size: 1.2rem; color: #aaa; margin-bottom: 45px; }
 
         .btn-cta-giant {
             display: inline-flex;
@@ -313,7 +202,7 @@ if (session_status() === PHP_SESSION_NONE) {
             color: white;
             font-size: 1.25rem;
             font-weight: 800;
-            padding: 22px 50px;
+            padding: 20px 46px;
             border-radius: 50px;
             text-decoration: none;
             box-shadow: 0 12px 30px rgba(44, 94, 59, 0.4);
@@ -354,41 +243,15 @@ if (session_status() === PHP_SESSION_NONE) {
     <div class="alert-toast">✓ Il tuo sacchetto custom è stato aggiunto al carrello! Clicca sull'icona in alto a destra per vederlo.</div>
 <?php endif; ?>
 
-<!-- NAVBAR -->
-<div class="header">
-    <a href="index.php" class="logo">SEW 4 CLIMB</a>
-    <div class="nav-links">
-        <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true): ?>
-            <a href="admin.php" style="color:var(--primary); font-weight:bold;">Magazzino Admin</a>
-        <?php endif; ?>
-
-        <a href="cart.php" class="cart-icon" aria-label="Carrello">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            <?php if (!empty($_SESSION['cart'])): ?>
-                <span class="cart-badge"><?= count($_SESSION['cart']) ?></span>
-            <?php endif; ?>
-        </a>
-
-        <?php if (isset($_SESSION['user_email'])): ?>
-            <a href="reset.php" style="color:#888;">Logout</a>
-        <?php else: ?>
-            <a href="login_google.php">Accedi</a>
-        <?php endif; ?>
-        
-        <a href="configuratore.php" class="btn-nav">
-            <span>Crea il tuo Sacchetto</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-        </a>
-    </div>
-</div>
+<?php include __DIR__ . '/header.php'; ?>
 
 <!-- HERO -->
 <div class="hero-parallax">
     <div class="hero-content">
         <h1>Ogni tessuto ha una storia.<br>Tu crei il suo futuro.</h1>
         <p>Chalk bag uniche da arrampicata nate dal recupero di denim vintage, eccedenze sartoriali e tessuti unici. Disegna il tuo pezzo irripetibile con Sew 4 Climb.</p>
-        <a href="configuratore.php" class="btn-cta-giant">
-            <span>Inizia la Configurazione Custom</span>
+        <a href="catalogo.php" class="btn-cta-giant">
+            <span>Esplora il Catalogo</span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
     </div>
