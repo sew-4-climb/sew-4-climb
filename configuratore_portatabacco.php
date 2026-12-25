@@ -92,7 +92,7 @@ if (isset($pdo)) {
             background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(8px);
             border-radius: var(--card-radius); border: 1px solid rgba(255, 255, 255, 0.6);
         }
-        .view-controls { position: absolute; top: 25px; left: 25px; display: flex; gap: 10px; }
+        .view-controls { position: absolute; top: 25px; left: 25px; display: flex; gap: 10px; z-index: 20; }
         .btn-view {
             background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.08);
             padding: 10px 16px; border-radius: 30px; font-size: 0.82rem; font-weight: 700;
@@ -239,8 +239,26 @@ if (isset($pdo)) {
         }
         @media (max-width: 900px) {
             body { height: auto; overflow-y: auto; }
-            .main-container { grid-template-columns: 1fr; height: auto; }
-            .preview-container { min-height: 380px; }
+            .header { padding: 12px 18px; flex-wrap: wrap; gap: 10px; }
+            .main-container { grid-template-columns: 1fr; height: auto; padding: 12px 12px 96px; }
+            .preview-container { min-height: 420px; padding-top: 72px; }
+            .view-controls { top: 14px; left: 14px; right: 14px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+            .btn-view { white-space: nowrap; flex-shrink: 0; }
+            .panel { padding: 20px 18px 28px; }
+            .panel form {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                margin: 0 !important;
+                padding: 12px 16px;
+                background: rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(12px);
+                border-top: 1px solid rgba(0,0,0,0.08);
+                z-index: 900;
+                box-shadow: 0 -6px 20px rgba(0,0,0,0.08);
+            }
+            .btn-order { margin-top: 0; padding: 15px; font-size: 1rem; }
         }
     </style>
 </head>
