@@ -277,8 +277,27 @@ if (isset($pdo)) {
         .toast-banner.active { opacity: 1; transform: translateY(0); }
         @media (max-width: 900px) {
             body { height: auto; overflow-y: auto; }
-            .main-container { grid-template-columns: 1fr; height: auto; }
-            .preview-container { min-height: 480px; }
+            .header { padding: 12px 18px; flex-wrap: wrap; gap: 10px; }
+            .main-container { grid-template-columns: 1fr; height: auto; padding: 12px 12px 96px; }
+            .preview-container { min-height: 440px; padding-top: 72px; }
+            .view-controls { top: 14px; left: 14px; right: 14px; z-index: 20; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+            .btn-view { white-space: nowrap; flex-shrink: 0; }
+            .bag-stage { width: 100%; max-width: 300px; height: auto; }
+            .panel { padding: 20px 18px 28px; }
+            .panel form {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                margin: 0 !important;
+                padding: 12px 16px;
+                background: rgba(255, 255, 255, 0.96);
+                backdrop-filter: blur(12px);
+                border-top: 1px solid rgba(0,0,0,0.08);
+                z-index: 900;
+                box-shadow: 0 -6px 20px rgba(0,0,0,0.08);
+            }
+            .btn-order { margin-top: 0; padding: 15px; font-size: 1rem; }
         }
     </style>
 </head>

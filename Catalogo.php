@@ -342,7 +342,19 @@ if (session_status() === PHP_SESSION_NONE) {
         @media (max-width: 640px) {
             .catalog-grid { grid-template-columns: 1fr; }
             .gallery { flex-direction: column-reverse; }
-            .thumbs { flex-direction: row; overflow-x: auto; }
+            .thumbs { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+            .main-visual { min-height: 360px; }
+            #detailView { padding-bottom: 90px; }
+            .btn-config {
+                position: fixed;
+                left: 16px;
+                right: 16px;
+                bottom: 16px;
+                width: auto;
+                z-index: 900;
+                padding: 16px;
+                box-shadow: 0 10px 28px rgba(44, 94, 59, 0.4);
+            }
         }
     </style>
 </head>

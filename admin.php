@@ -421,6 +421,37 @@ function renderTabellaStoffe($lista) {
 
         #mirinoPreviewContainer { display: none; margin-top: 10px; align-items: center; gap: 12px; background: #e8f5e9; padding: 10px; border-radius: 6px; border: 1px solid #a5d6a7; }
         #mirinoPreviewImg { width: 70px; height: 70px; object-fit: cover; border-radius: 6px; border: 2px solid #2c5e3b; }
+
+        /* --- OTTIMIZZAZIONE MOBILE MAGAZZINO --- */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .header-admin {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 15px 16px;
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+            .header-nav {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+                padding-top: 10px;
+                border-top: 1px solid #eee;
+            }
+            .card { padding: 16px; margin-bottom: 16px; border-radius: 12px; }
+            .form-grid { grid-template-columns: 1fr; gap: 12px; }
+            .full-width { grid-column: span 1; }
+            .checkbox-group { grid-template-columns: 1fr 1fr; gap: 10px 8px; padding: 10px; }
+            .checkbox-label { font-size: 0.82rem; }
+            .camera-trigger-row { flex-direction: column; align-items: stretch; gap: 8px; }
+            .btn-camera { width: 100%; justify-content: center; padding: 14px; font-size: 0.98rem; }
+            button.btn { padding: 16px; font-size: 1.02rem; border-radius: 10px; }
+            #mirinoPreviewContainer { flex-wrap: wrap; }
+            .camera-controls { width: 100%; max-width: 420px; justify-content: space-between; }
+            .btn-snap, .btn-close-cam { flex: 1; text-align: center; }
+        }
     </style>
 </head>
 <body>
@@ -435,7 +466,7 @@ function renderTabellaStoffe($lista) {
         </div>
         <div class="header-nav">
             <a href="index.php" style="color: #2c5e3b; font-weight: bold; text-decoration: none; font-size:0.9rem;">&larr; Home</a>
-            <a href="configuratore.php" style="color: #2c5e3b; font-weight: bold; text-decoration: none; font-size:0.9rem;">Configuratore &rarr;</a>
+            <a href="catalogo.php" style="color: #2c5e3b; font-weight: bold; text-decoration: none; font-size:0.9rem;">Catalogo &rarr;</a>
             <a href="reset.php" class="btn-logout">Logout</a>
         </div>
     </div>
