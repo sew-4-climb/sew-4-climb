@@ -13,7 +13,7 @@ if (session_status() === PHP_SESSION_NONE) {
         :root {
             --primary: #2c5e3b;
             --primary-dark: #1e4228;
-            --bg-cream: #f4f1ea;
+            --bg-cream: #FEFDFD;
             --text-dark: #1a1a1a;
             --text-muted: #555555;
         }

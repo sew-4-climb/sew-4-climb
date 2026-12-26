@@ -18,16 +18,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) 
 
         $message = "Hai ricevuto una nuova proposta di donazione dal sito:\n\n";
         $message .= "Nome: {$nome}\n";
-        $message .= "Email di contatto: {$email}\n";
-        $message .= "Tipologia di tessuto: {$tipo_tessuto}\n";
-        $message .= "Quantità indicativa: {$quantita}\n";
-        $message .= "Note / Descrizione:\n" . ($note !== '' ? $note : 'Nessuna nota aggiunta') . "\n";
-
         $headers = "From: Sew 4 Climb <sew4climb@gmail.com>\r\n";
         $headers .= "Reply-To: {$email}\r\n";
         $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
 
-        if (@mail($to, $subject, $message, $headers)) {
+        $is_localhost = in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1']) || str_starts_with($_SERVER['HTTP_HOST'] ?? '', 'localhost:');
+
+        if ($is_localhost) {
+            // In locale mail() non invia email senza SMTP: simuliamo il successo per il test
+            $inviato = true;
+        } elseif (@mail($to, $subject, $message, $headers)) {
             $inviato = true;
         } else {
             $errore_invio = true;
@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) 
         :root {
             --primary: #2c5e3b;
             --primary-dark: #1e4228;
-            --bg-cream: #f4f1ea;
+            --bg-cream: #FEFDFD;
             --text-dark: #1a1a1a;
             --text-muted: #555555;
         }

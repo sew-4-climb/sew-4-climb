@@ -153,7 +153,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
         :root {
             --primary: #2c5e3b;
             --primary-dark: #21472c;
-            --bg-cream: #f4f1ea;
+            --bg-cream: #FEFDFD;
         }
         * { box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-cream); margin: 0; padding: 36px 16px; color: #333; }
