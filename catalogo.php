@@ -288,17 +288,10 @@ if (session_status() === PHP_SESSION_NONE) {
             text-align: center;
             padding: 30px;
             position: relative;
+            background: #e9ecef;
             box-shadow: 0 18px 36px rgba(0,0,0,0.1);
             overflow: hidden;
             cursor: zoom-in;
-        }
-        .main-visual::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(180deg, rgba(244,241,234,0) 68%, rgba(244,241,234,0.85) 100%);
-            pointer-events: none;
-            z-index: 2;
         }
         .main-visual img.real-photo {
             position: absolute;
@@ -434,9 +427,18 @@ if (session_status() === PHP_SESSION_NONE) {
         @media (max-width: 640px) {
             .catalog-grid { grid-template-columns: 1fr; }
             .container { padding: 24px 16px 80px; }
-            .gallery { flex-direction: column-reverse; margin: 0; width: 100%; }
+            .gallery {
+                flex-direction: column-reverse;
+                width: 100vw;
+                margin-left: calc(50% - 50vw);
+            }
             .thumbs { display: none; }
-            .main-visual { aspect-ratio: 4 / 3; min-height: 260px; box-shadow: none; background: #f4f1ea; }
+            .main-visual {
+                aspect-ratio: 4 / 3;
+                min-height: 260px;
+                background: #e9ecef;
+                box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+            }
             .slide-counter { top: 12px; right: 12px; font-size: 0.74rem; padding: 4px 10px; }
             #detailView { padding-bottom: 90px; }
             .btn-config {
