@@ -296,7 +296,7 @@ if (session_status() === PHP_SESSION_NONE) {
             content: '';
             position: absolute;
             inset: 0;
-            background: linear-gradient(180deg, rgba(255,255,255,0) 65%, rgba(0,0,0,0.1) 100%);
+            background: linear-gradient(180deg, rgba(244,241,234,0) 68%, rgba(244,241,234,0.85) 100%);
             pointer-events: none;
             z-index: 2;
         }
@@ -433,10 +433,10 @@ if (session_status() === PHP_SESSION_NONE) {
         }
         @media (max-width: 640px) {
             .catalog-grid { grid-template-columns: 1fr; }
-            .container { padding: 32px 16px 80px; }
-            .gallery { flex-direction: column-reverse; margin: 0 -16px; width: calc(100% + 32px); }
+            .container { padding: 24px 16px 80px; }
+            .gallery { flex-direction: column-reverse; margin: 0; width: 100%; }
             .thumbs { display: none; }
-            .main-visual { aspect-ratio: 4 / 3; min-height: 300px; box-shadow: none; }
+            .main-visual { aspect-ratio: 4 / 3; min-height: 260px; box-shadow: none; background: #f4f1ea; }
             .slide-counter { top: 12px; right: 12px; font-size: 0.74rem; padding: 4px 10px; }
             #detailView { padding-bottom: 90px; }
             .btn-config {
