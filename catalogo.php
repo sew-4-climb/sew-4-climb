@@ -17,7 +17,7 @@ if (session_status() === PHP_SESSION_NONE) {
             --text-dark: #1a1a1a;
             --text-muted: #555555;
         }
-        * { box-sizing: border-box; }
+- { box-sizing: border-box; }
         html, body {
             overflow-x: hidden;
             width: 100%;
@@ -622,7 +622,8 @@ const products = [
         views: [
             { label: 'Chiuso', sub: 'Profilo compatto da tasca', bg: 'linear-gradient(135deg, #6e472b, #452b18)', img: 'img/catalogo/portatabacco-chiuso.jpg' },
             { label: 'Aperto', sub: 'Vano cartine, zip filtri & tasca principale', bg: 'linear-gradient(135deg, #8a5a36, #573720)', img: 'img/catalogo/portatabacco-aperto.jpg' },
-            { label: 'Cuciture', sub: 'Fodera interna e bordo ribattuto', bg: 'linear-gradient(135deg, #5c4033, #36241c)', img: 'img/catalogo/portatabacco-cuciture.jpg' }
+            { label: 'Cuciture', sub: 'Fodera interna e bordo ribattuto', bg: 'linear-gradient(135deg, #5c4033, #36241c)', img: 'img/catalogo/portatabacco-cuciture.jpg' },
+            { label: 'Stop Motion', sub: '', bg: 'linear-gradient(135deg, #6e472b, #452b18)', img: 'img/stopmotion/frame-01.jpg', isStopMotion: true }
         ],
         rating: 4.8,
         reviews: [
@@ -658,6 +659,28 @@ const products = [
 
 let currentProduct = null;
 let currentViewIdx = 0;
+let stopMotionTimer = null;
+let stopMotionIdx = 0;
+const STOPMOTION_FRAMES = Array.from({ length: 12 }, (_, i) => `img/stopmotion/frame-${String(i + 1).padStart(2, '0')}.jpg`);
+
+function stopStopMotion() {
+    if (stopMotionTimer) {
+        clearInterval(stopMotionTimer);
+        stopMotionTimer = null;
+    }
+}
+
+function startStopMotion() {
+    stopStopMotion();
+    stopMotionIdx = 0;
+    const mainImg = document.getElementById('detailMainImg');
+    if (!mainImg) return;
+    mainImg.src = STOPMOTION_FRAMES[0];
+    stopMotionTimer = setInterval(() => {
+        stopMotionIdx = (stopMotionIdx + 1) % STOPMOTION_FRAMES.length;
+        mainImg.src = STOPMOTION_FRAMES[stopMotionIdx];
+    }, 550);
+}
 
 function renderCarabiners(score, max = 5) {
     let html = '<span class="carabiners" aria-label="' + score + ' su ' + max + ' moschettoni">';
@@ -816,6 +839,7 @@ function openDetail(id) {
 
 function selectView(idx) {
     if (!currentProduct) return;
+    stopStopMotion();
     currentViewIdx = idx;
     const v = currentProduct.views[idx];
     const mainVisual = document.getElementById('detailMainVisual');
@@ -833,6 +857,10 @@ function selectView(idx) {
 
     document.querySelectorAll('.thumb-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+
+    if (v.isStopMotion) {
+        startStopMotion();
+    }
 }
 
 function openFullscreenModal() {
@@ -928,6 +956,7 @@ function toggleModalZoom(event) {
 })();
 
 function closeDetail() {
+    stopStopMotion();
     document.getElementById('detailView').style.display = 'none';
     document.getElementById('listView').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
