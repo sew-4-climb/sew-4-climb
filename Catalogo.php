@@ -73,7 +73,7 @@ if (session_status() === PHP_SESSION_NONE) {
         }
         .prod-card {
             background: white;
-            border-radius: 18px;
+            border-radius: 0;
             overflow: hidden;
             border: 1px solid rgba(0,0,0,0.06);
             box-shadow: 0 6px 20px rgba(0,0,0,0.04);
@@ -115,18 +115,6 @@ if (session_status() === PHP_SESSION_NONE) {
             padding: 4px 10px;
             border-radius: 20px;
             z-index: 2;
-        }
-        .card-badge {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            background: rgba(255,255,255,0.95);
-            color: #1a1a1a;
-            font-size: 0.68rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            padding: 4px 10px;
-            border-radius: 20px;
         }
         .card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
         .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -247,7 +235,7 @@ if (session_status() === PHP_SESSION_NONE) {
         .thumb-btn {
             width: 82px;
             height: 82px;
-            border-radius: 12px;
+            border-radius: 0;
             border: 2px solid transparent;
             color: white;
             font-size: 0.68rem;
@@ -267,10 +255,18 @@ if (session_status() === PHP_SESSION_NONE) {
             object-fit: cover;
         }
         .thumb-btn.active { border-color: var(--primary); opacity: 1; transform: scale(1.04); }
-        .main-visual {
+        .main-visual-wrap {
             flex: 1;
-            min-height: 460px;
-            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .main-visual {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            min-height: 340px;
+            max-height: 560px;
+            border-radius: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -281,6 +277,7 @@ if (session_status() === PHP_SESSION_NONE) {
             position: relative;
             box-shadow: 0 18px 36px rgba(0,0,0,0.1);
             overflow: hidden;
+            cursor: zoom-in;
         }
         .main-visual img.real-photo {
             position: absolute;
@@ -289,21 +286,79 @@ if (session_status() === PHP_SESSION_NONE) {
             height: 100%;
             object-fit: cover;
             z-index: 1;
+            transition: transform 0.25s ease;
+            transform-origin: center center;
         }
-        .thumb-btn.active { border-color: var(--primary); opacity: 1; transform: scale(1.04); }
-        .main-visual {
-            flex: 1;
-            min-height: 460px;
-            border-radius: 24px;
+        .main-visual:hover img.real-photo {
+            transform: scale(1.03);
+        }
+        .main-visual.zoomed {
+            cursor: zoom-out;
+        }
+        .main-visual.zoomed img.real-photo {
+            transform: scale(2.2);
+            transition: transform 0.08s linear;
+        }
+        .slider-dots {
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .slider-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            border: none;
+            padding: 0;
+            background: #bdb9b0;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .slider-dot.active {
+            width: 24px;
+            background: #1a1a1a;
+        }
+        .zoom-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 20px;
+            cursor: zoom-out;
+        }
+        .zoom-modal.active {
+            display: flex;
+        }
+        .zoom-modal img {
+            max-width: 95vw;
+            max-height: 92vh;
+            object-fit: contain;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        .zoom-close {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.16);
             color: white;
-            text-align: center;
-            padding: 30px;
-            position: relative;
-            box-shadow: 0 18px 36px rgba(0,0,0,0.1);
+            font-size: 1.6rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .zoom-close:hover {
+            background: rgba(255,255,255,0.28);
         }
         .detail-info h1 { font-size: 2.3rem; margin: 6px 0 12px; }
         .detail-price { font-size: 1.8rem; font-weight: 900; padding-bottom: 18px; border-bottom: 1px solid rgba(0,0,0,0.1); }
@@ -343,7 +398,7 @@ if (session_status() === PHP_SESSION_NONE) {
             .catalog-grid { grid-template-columns: 1fr; }
             .gallery { flex-direction: column-reverse; }
             .thumbs { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
-            .main-visual { min-height: 360px; }
+            .main-visual { aspect-ratio: 1 / 1; min-height: 280px; }
             #detailView { padding-bottom: 90px; }
             .btn-config {
                 position: fixed;
@@ -387,14 +442,17 @@ if (session_status() === PHP_SESSION_NONE) {
         <div class="detail-layout">
             <div class="gallery">
                 <div class="thumbs" id="detailThumbs"></div>
-                <div class="main-visual" id="detailMainVisual">
-                    <img id="detailMainImg" class="real-photo" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('detailPlaceholder').style.display='block';" onload="this.style.display='block'; document.getElementById('detailPlaceholder').style.display='none';">
-                    <span class="card-badge" id="detailBadge" style="top:18px; left:18px; font-size:0.75rem;"></span>
-                    <div id="detailPlaceholder">
-                        <div id="detailEmoji" style="font-size:4.8rem; margin-bottom:14px;"></div>
-                        <div id="detailViewLabel" style="font-size:1.8rem; font-weight:900; text-transform:uppercase;"></div>
-                        <div id="detailViewSub" style="font-size:0.95rem; opacity:0.9; margin-top:8px;"></div>
+                <div class="main-visual-wrap">
+                    <div class="main-visual" id="detailMainVisual" onclick="toggleImageZoom(event)">
+                        <img id="detailMainImg" class="real-photo" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('detailPlaceholder').style.display='block';" onload="this.style.display='block'; document.getElementById('detailPlaceholder').style.display='none';">
+                        <span class="card-badge" id="detailBadge" style="top:18px; left:18px; font-size:0.75rem;"></span>
+                        <div id="detailPlaceholder">
+                            <div id="detailEmoji" style="font-size:4.8rem; margin-bottom:14px;"></div>
+                            <div id="detailViewLabel" style="font-size:1.8rem; font-weight:900; text-transform:uppercase;"></div>
+                            <div id="detailViewSub" style="font-size:0.95rem; opacity:0.9; margin-top:8px;"></div>
+                        </div>
                     </div>
+                    <div class="slider-dots" id="detailDots"></div>
                 </div>
             </div>
 
@@ -434,6 +492,11 @@ if (session_status() === PHP_SESSION_NONE) {
 
 <div class="footer">&copy; 2026 Sew 4 Climb — Fatto a mano in Italia</div>
 
+<div class="zoom-modal" id="zoomModal" onclick="closeZoomModal()">
+    <button type="button" class="zoom-close" onclick="closeZoomModal()" aria-label="Chiudi zoom">&times;</button>
+    <img id="zoomModalImg" src="" alt="Anteprima ingrandita" onclick="event.stopPropagation()">
+</div>
+
 <script>
 const products = [
     {
@@ -456,8 +519,8 @@ const products = [
         ],
         views: [
             { label: 'Fronte', sub: 'Taglio classico con etichetta in pelle', bg: 'linear-gradient(135deg, #2c5e3b, #1d3f27)', img: 'img/catalogo/piccolo-fronte.jpg' },
-            { label: 'Retro', sub: 'Tasca opzionale con zip', bg: 'linear-gradient(135deg, #3c5443, #233328)', img: 'img/catalogo/piccolo-retro.jpg' },
-            { label: 'Fondo', sub: 'Base piatta rinforzata', bg: 'linear-gradient(135deg, #4b5d50, #2b382f)', img: 'img/catalogo/piccolo-fondo.jpg' }
+            { label: 'Retro', sub: 'Passanti posteriori e cintura regolabile', bg: 'linear-gradient(135deg, #3c5443, #233328)', img: 'img/catalogo/piccolo-retro.jpg' },
+            { label: 'In Azione', sub: 'Pronto per la falesia e la magnesite', bg: 'linear-gradient(135deg, #4b5d50, #2b382f)', img: 'img/catalogo/piccolo-magnesite.jpg' }
         ],
         rating: 4.9,
         reviews: [
@@ -486,8 +549,9 @@ const products = [
         ],
         views: [
             { label: 'Fronte', sub: 'Denim, etichetta & fascia etnica', bg: 'linear-gradient(135deg, #153e66, #0d2742)', img: 'img/catalogo/grande-fronte.jpg' },
-            { label: 'Retro', sub: 'Tasca segreta a tutta larghezza con zip', bg: 'linear-gradient(135deg, #6e1d24, #3d1014)', img: 'img/catalogo/grande-retro.jpg' },
-            { label: 'Fianco', sub: 'Costola morbida e fibbia roll-top', bg: 'linear-gradient(135deg, #334155, #1e293b)', img: 'img/catalogo/grande-fianco.jpg' }
+            { label: 'Retro (Zip)', sub: 'Tasca segreta a tutta larghezza con zip', bg: 'linear-gradient(135deg, #6e1d24, #3d1014)', img: 'img/catalogo/grande-retro.jpg' },
+            { label: 'Roll-Top', sub: 'Chiusura superiore arrotolabile', bg: 'linear-gradient(135deg, #334155, #1e293b)', img: 'img/catalogo/grande-chiuso.jpg' },
+            { label: 'In Azione', sub: 'Capiente e pronto per la magnesite', bg: 'linear-gradient(135deg, #475569, #334155)', img: 'img/catalogo/grande-magnesite.jpg' }
         ],
         rating: 5.0,
         reviews: [
@@ -551,6 +615,7 @@ const products = [
 ];
 
 let currentProduct = null;
+let currentViewIdx = 0;
 
 function renderCarabiners(score, max = 5) {
     let html = '<span class="carabiners" aria-label="' + score + ' su ' + max + ' moschettoni">';
@@ -676,6 +741,8 @@ function openDetail(id) {
 
     const thumbs = document.getElementById('detailThumbs');
     thumbs.innerHTML = '';
+    const dots = document.getElementById('detailDots');
+    dots.innerHTML = '';
     p.views.forEach((v, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -684,6 +751,13 @@ function openDetail(id) {
         b.innerHTML = `<img class="real-photo" src="${v.img}" alt="${v.label}" style="display:none;" onerror="this.style.display='none'" onload="this.style.display='block'"><span>${v.label}</span>`;
         b.onclick = () => selectView(idx);
         thumbs.appendChild(b);
+
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'slider-dot' + (idx === 0 ? ' active' : '');
+        d.setAttribute('aria-label', v.label);
+        d.onclick = () => selectView(idx);
+        dots.appendChild(d);
     });
 
     selectView(0);
@@ -694,18 +768,89 @@ function openDetail(id) {
 
 function selectView(idx) {
     if (!currentProduct) return;
+    currentViewIdx = idx;
     const v = currentProduct.views[idx];
-    document.getElementById('detailMainVisual').style.background = v.bg;
+    const mainVisual = document.getElementById('detailMainVisual');
+    const mainImg = document.getElementById('detailMainImg');
+
+    mainVisual.classList.remove('zoomed');
+    mainImg.style.transformOrigin = 'center center';
+    mainVisual.style.background = v.bg;
     document.getElementById('detailViewLabel').innerText = v.label;
     document.getElementById('detailViewSub').innerText = v.sub;
 
-    const mainImg = document.getElementById('detailMainImg');
     document.getElementById('detailPlaceholder').style.display = 'block';
     mainImg.style.display = 'none';
     mainImg.src = v.img;
 
     document.querySelectorAll('.thumb-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
 }
+
+function updateZoomOrigin(clientX, clientY) {
+    const visual = document.getElementById('detailMainVisual');
+    const img = document.getElementById('detailMainImg');
+    if (!visual || !img) return;
+    const rect = visual.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    img.style.transformOrigin = `${x}% ${y}%`;
+}
+
+function toggleImageZoom(event) {
+    const visual = document.getElementById('detailMainVisual');
+    const img = document.getElementById('detailMainImg');
+    if (!img || img.style.display !== 'block' || !img.src) return;
+
+    const isZoomed = visual.classList.toggle('zoomed');
+    if (isZoomed) {
+        updateZoomOrigin(event.clientX, event.clientY);
+    } else {
+        img.style.transformOrigin = 'center center';
+    }
+}
+
+// Panning (desktop mousemove + mobile touchmove) e swipe quando non è zoomata
+(function initZoomAndSwipe() {
+    const el = document.getElementById('detailMainVisual');
+    if (!el) return;
+    let startX = 0;
+
+    el.addEventListener('mousemove', e => {
+        if (el.classList.contains('zoomed')) {
+            updateZoomOrigin(e.clientX, e.clientY);
+        }
+    });
+
+    el.addEventListener('mouseleave', () => {
+        if (el.classList.contains('zoomed')) {
+            el.classList.remove('zoomed');
+            document.getElementById('detailMainImg').style.transformOrigin = 'center center';
+        }
+    });
+
+    el.addEventListener('touchstart', e => {
+        startX = e.changedTouches[0].clientX;
+    }, { passive: true });
+
+    el.addEventListener('touchmove', e => {
+        if (el.classList.contains('zoomed') && e.touches.length === 1) {
+            updateZoomOrigin(e.touches[0].clientX, e.touches[0].clientY);
+            e.preventDefault();
+        }
+    }, { passive: false });
+
+    el.addEventListener('touchend', e => {
+        if (el.classList.contains('zoomed')) return;
+        if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 45) {
+            const total = currentProduct.views.length;
+            const nextIdx = diff < 0 ? (currentViewIdx + 1) % total : (currentViewIdx - 1 + total) % total;
+            selectView(nextIdx);
+        }
+    }, { passive: true });
+})();
 
 function closeDetail() {
     document.getElementById('detailView').style.display = 'none';
