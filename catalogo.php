@@ -429,8 +429,9 @@ if (session_status() === PHP_SESSION_NONE) {
             .container { padding: 24px 16px 80px; }
             .gallery {
                 flex-direction: column-reverse;
-                width: 100vw;
-                margin-left: calc(50% - 50vw);
+                width: calc(100% + 32px);
+                margin-left: -16px;
+                margin-right: -16px;
             }
             .thumbs { display: none; }
             .main-visual {
