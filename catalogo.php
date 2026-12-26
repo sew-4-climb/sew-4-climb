@@ -292,12 +292,19 @@ if (session_status() === PHP_SESSION_NONE) {
         .main-visual:hover img.real-photo {
             transform: scale(1.03);
         }
-        .main-visual.zoomed {
-            cursor: zoom-out;
-        }
-        .main-visual.zoomed img.real-photo {
-            transform: scale(2.2);
-            transition: transform 0.08s linear;
+        .slide-counter {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            color: #1a1a1a;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            z-index: 3;
+            letter-spacing: 0.4px;
         }
         .slider-dots {
             display: flex;
@@ -323,22 +330,31 @@ if (session_status() === PHP_SESSION_NONE) {
         .zoom-modal {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.94);
             display: none;
             align-items: center;
             justify-content: center;
             z-index: 2000;
-            padding: 20px;
-            cursor: zoom-out;
+            padding: 16px;
+            overflow: hidden;
+            cursor: default;
         }
         .zoom-modal.active {
             display: flex;
         }
         .zoom-modal img {
-            max-width: 95vw;
+            max-width: 96vw;
             max-height: 92vh;
             object-fit: contain;
             box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            cursor: zoom-in;
+            transition: transform 0.2s ease;
+            transform-origin: center center;
+        }
+        .zoom-modal.zoomed img {
+            transform: scale(2.2);
+            cursor: zoom-out;
+            transition: transform 0.08s linear;
         }
         .zoom-close {
             position: fixed;
@@ -396,9 +412,10 @@ if (session_status() === PHP_SESSION_NONE) {
         }
         @media (max-width: 640px) {
             .catalog-grid { grid-template-columns: 1fr; }
-            .gallery { flex-direction: column-reverse; }
-            .thumbs { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
-            .main-visual { aspect-ratio: 1 / 1; min-height: 280px; }
+            .gallery { flex-direction: column-reverse; margin: 0 -24px; }
+            .thumbs { display: none; }
+            .main-visual { aspect-ratio: 4 / 3; min-height: 300px; box-shadow: none; }
+            .slide-counter { top: 12px; right: 12px; font-size: 0.74rem; padding: 4px 10px; }
             #detailView { padding-bottom: 90px; }
             .btn-config {
                 position: fixed;
@@ -443,9 +460,10 @@ if (session_status() === PHP_SESSION_NONE) {
             <div class="gallery">
                 <div class="thumbs" id="detailThumbs"></div>
                 <div class="main-visual-wrap">
-                    <div class="main-visual" id="detailMainVisual" onclick="toggleImageZoom(event)">
+                    <div class="main-visual" id="detailMainVisual" onclick="openFullscreenModal()">
                         <img id="detailMainImg" class="real-photo" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('detailPlaceholder').style.display='block';" onload="this.style.display='block'; document.getElementById('detailPlaceholder').style.display='none';">
                         <span class="card-badge" id="detailBadge" style="top:18px; left:18px; font-size:0.75rem;"></span>
+                        <span class="slide-counter" id="detailCounter">1/1</span>
                         <div id="detailPlaceholder">
                             <div id="detailEmoji" style="font-size:4.8rem; margin-bottom:14px;"></div>
                             <div id="detailViewLabel" style="font-size:1.8rem; font-weight:900; text-transform:uppercase;"></div>
@@ -494,7 +512,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 <div class="zoom-modal" id="zoomModal" onclick="closeZoomModal()">
     <button type="button" class="zoom-close" onclick="closeZoomModal()" aria-label="Chiudi zoom">&times;</button>
-    <img id="zoomModalImg" src="" alt="Anteprima ingrandita" onclick="event.stopPropagation()">
+    <img id="zoomModalImg" src="" alt="Anteprima ingrandita" onclick="toggleModalZoom(event)">
 </div>
 
 <script>
@@ -510,7 +528,7 @@ const products = [
         color: '#2c5e3b',
         shortDesc: 'Chalk bag leggera e compatta per arrampicata sportiva, vie lunghe e falesia.',
         fullDesc: 'Il nostro Sacchettino Piccolo è pensato per chi cerca leggerezza e massima libertà in parete, con apertura comoda e ottima tenuta della magnesite.',
-        specs: ['Diametro ~11 cm', 'Altezza ~17 cm', 'Peso ~90 g', 'Cucitura Doppia'],
+        specs: ['Diametro ~13 cm', 'Altezza ~16 cm', 'Peso ~120 g', 'Cucitura Doppia'],
         features: [
             'Corpo personalizzabile in 3 o più tessuti recuperati',
             'Interno morbido in pile anti-dispersione magnesite',
@@ -540,7 +558,7 @@ const products = [
         color: '#153e66',
         shortDesc: 'Boulder bucket capiente con chiusura roll-top e fibbia laterale a scatto.',
         fullDesc: 'Il nostro modello iconico da boulder: base rettangolare-ovale anti-ribaltamento, chiusura superiore arrotolabile e ampia tasca posteriore con cerniera zip.',
-        specs: ['Base ~16x13 cm', 'Altezza ~22 cm', 'Chiusura Roll-Top', 'Anti-Ribaltamento'],
+        specs: ['Base ~15x11 cm', 'Altezza ~22 cm', 'Peso ~220 g', 'Chiusura Roll-Top', 'Anti-Ribaltamento'],
         features: [
             'Costole laterali e pannelli frontali/posteriori indipendenti',
             'Ampia tasca posteriore a tutta larghezza con zip',
@@ -682,11 +700,13 @@ function renderCatalog(filter, btn) {
         card.className = 'prod-card';
         card.onclick = () => openDetail(p.id);
         card.innerHTML = `
-            <div class="card-visual" style="background: linear-gradient(135deg, ${p.color}dd, ${p.color});">
-                <img class="real-photo" src="${p.views[0].img}" alt="${p.title}" style="display:none;" onerror="this.style.display='none'" onload="this.style.display='block'">
+            <div class="card-visual" style="background: #eae6de;">
+                <img class="real-photo" src="${p.views[0].img}" alt="${p.title}" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, ${p.color}dd, ${p.color})'; this.nextElementSibling.nextElementSibling.style.display='flex';">
                 <span class="card-badge">${p.tag}</span>
-                <div style="font-size:3.2rem; margin-bottom:8px;">${p.emoji}</div>
-                <strong style="text-transform:uppercase; font-size:0.9rem;">${p.title}</strong>
+                <div style="display:none; flex-direction:column; align-items:center; justify-content:center;">
+                    <div style="font-size:3.2rem; margin-bottom:8px;">${p.emoji}</div>
+                    <strong style="text-transform:uppercase; font-size:0.9rem;">${p.title}</strong>
+                </div>
             </div>
             <div class="card-body">
                 <div class="card-head">
@@ -744,11 +764,15 @@ function openDetail(id) {
     const dots = document.getElementById('detailDots');
     dots.innerHTML = '';
     p.views.forEach((v, idx) => {
+        // Precarica le immagini del prodotto per uno scorrimento istantaneo senza flash
+        const pre = new Image();
+        pre.src = v.img;
+
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'thumb-btn' + (idx === 0 ? ' active' : '');
         b.style.background = v.bg;
-        b.innerHTML = `<img class="real-photo" src="${v.img}" alt="${v.label}" style="display:none;" onerror="this.style.display='none'" onload="this.style.display='block'"><span>${v.label}</span>`;
+        b.innerHTML = `<img class="real-photo" src="${v.img}" alt="${v.label}" onerror="this.style.display='none'"><span>${v.label}</span>`;
         b.onclick = () => selectView(idx);
         thumbs.appendChild(b);
 
@@ -773,75 +797,85 @@ function selectView(idx) {
     const mainVisual = document.getElementById('detailMainVisual');
     const mainImg = document.getElementById('detailMainImg');
 
-    mainVisual.classList.remove('zoomed');
-    mainImg.style.transformOrigin = 'center center';
     mainVisual.style.background = v.bg;
     document.getElementById('detailViewLabel').innerText = v.label;
     document.getElementById('detailViewSub').innerText = v.sub;
+    document.getElementById('detailCounter').innerText = (idx + 1) + '/' + currentProduct.views.length;
 
-    document.getElementById('detailPlaceholder').style.display = 'block';
-    mainImg.style.display = 'none';
-    mainImg.src = v.img;
+    // Non nascondere l'immagine durante il cambio per evitare il flash dell'emoji
+    if (mainImg.getAttribute('src') !== v.img) {
+        mainImg.src = v.img;
+    }
 
     document.querySelectorAll('.thumb-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
 }
 
-function updateZoomOrigin(clientX, clientY) {
-    const visual = document.getElementById('detailMainVisual');
-    const img = document.getElementById('detailMainImg');
-    if (!visual || !img) return;
-    const rect = visual.getBoundingClientRect();
-    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-    img.style.transformOrigin = `${x}% ${y}%`;
-}
-
-function toggleImageZoom(event) {
-    const visual = document.getElementById('detailMainVisual');
+function openFullscreenModal() {
     const img = document.getElementById('detailMainImg');
     if (!img || img.style.display !== 'block' || !img.src) return;
+    const modal = document.getElementById('zoomModal');
+    const modalImg = document.getElementById('zoomModalImg');
+    modalImg.src = img.src;
+    modalImg.style.transformOrigin = 'center center';
+    modal.classList.remove('zoomed');
+    modal.classList.add('active');
+}
 
-    const isZoomed = visual.classList.toggle('zoomed');
+function closeZoomModal() {
+    const modal = document.getElementById('zoomModal');
+    const modalImg = document.getElementById('zoomModalImg');
+    modal.classList.remove('active', 'zoomed');
+    modalImg.style.transformOrigin = 'center center';
+}
+
+function updateModalZoomOrigin(clientX, clientY) {
+    const modalImg = document.getElementById('zoomModalImg');
+    if (!modalImg) return;
+    const rect = modalImg.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    modalImg.style.transformOrigin = `${x}% ${y}%`;
+}
+
+function toggleModalZoom(event) {
+    event.stopPropagation();
+    const modal = document.getElementById('zoomModal');
+    const modalImg = document.getElementById('zoomModalImg');
+    const isZoomed = modal.classList.toggle('zoomed');
     if (isZoomed) {
-        updateZoomOrigin(event.clientX, event.clientY);
+        updateModalZoomOrigin(event.clientX, event.clientY);
     } else {
-        img.style.transformOrigin = 'center center';
+        modalImg.style.transformOrigin = 'center center';
     }
 }
 
-// Panning (desktop mousemove + mobile touchmove) e swipe quando non è zoomata
+// Panning (desktop + mobile) dentro il modal zoomato e swipe sulla galleria
 (function initZoomAndSwipe() {
     const el = document.getElementById('detailMainVisual');
-    if (!el) return;
+    const modal = document.getElementById('zoomModal');
+    const modalImg = document.getElementById('zoomModalImg');
+    if (!el || !modal || !modalImg) return;
     let startX = 0;
 
-    el.addEventListener('mousemove', e => {
-        if (el.classList.contains('zoomed')) {
-            updateZoomOrigin(e.clientX, e.clientY);
+    modal.addEventListener('mousemove', e => {
+        if (modal.classList.contains('zoomed')) {
+            updateModalZoomOrigin(e.clientX, e.clientY);
         }
     });
 
-    el.addEventListener('mouseleave', () => {
-        if (el.classList.contains('zoomed')) {
-            el.classList.remove('zoomed');
-            document.getElementById('detailMainImg').style.transformOrigin = 'center center';
+    modal.addEventListener('touchmove', e => {
+        if (modal.classList.contains('zoomed') && e.touches.length === 1) {
+            updateModalZoomOrigin(e.touches[0].clientX, e.touches[0].clientY);
+            e.preventDefault();
         }
-    });
+    }, { passive: false });
 
     el.addEventListener('touchstart', e => {
         startX = e.changedTouches[0].clientX;
     }, { passive: true });
 
-    el.addEventListener('touchmove', e => {
-        if (el.classList.contains('zoomed') && e.touches.length === 1) {
-            updateZoomOrigin(e.touches[0].clientX, e.touches[0].clientY);
-            e.preventDefault();
-        }
-    }, { passive: false });
-
     el.addEventListener('touchend', e => {
-        if (el.classList.contains('zoomed')) return;
         if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
         const diff = e.changedTouches[0].clientX - startX;
         if (Math.abs(diff) > 45) {
@@ -862,4 +896,3 @@ renderCatalog('all');
 </script>
 </body>
 </html>
-
