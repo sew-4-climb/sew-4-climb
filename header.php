@@ -65,6 +65,7 @@ function toggleMobileHeaderMenu() {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        width: 100%;
         padding: 16px 40px;
         background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(10px);

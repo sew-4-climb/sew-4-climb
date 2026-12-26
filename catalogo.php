@@ -18,6 +18,11 @@ if (session_status() === PHP_SESSION_NONE) {
             --text-muted: #555555;
         }
         * { box-sizing: border-box; }
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+        }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
@@ -102,6 +107,14 @@ if (session_status() === PHP_SESSION_NONE) {
             height: 100%;
             object-fit: cover;
             z-index: 1;
+        }
+        .card-visual::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0) 58%, rgba(0,0,0,0.08) 100%);
+            pointer-events: none;
+            z-index: 2;
         }
         .card-badge {
             position: absolute;
@@ -279,6 +292,14 @@ if (session_status() === PHP_SESSION_NONE) {
             overflow: hidden;
             cursor: zoom-in;
         }
+        .main-visual::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0) 65%, rgba(0,0,0,0.1) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
         .main-visual img.real-photo {
             position: absolute;
             inset: 0;
@@ -412,7 +433,8 @@ if (session_status() === PHP_SESSION_NONE) {
         }
         @media (max-width: 640px) {
             .catalog-grid { grid-template-columns: 1fr; }
-            .gallery { flex-direction: column-reverse; margin: 0 -24px; }
+            .container { padding: 32px 16px 80px; }
+            .gallery { flex-direction: column-reverse; margin: 0 -16px; width: calc(100% + 32px); }
             .thumbs { display: none; }
             .main-visual { aspect-ratio: 4 / 3; min-height: 300px; box-shadow: none; }
             .slide-counter { top: 12px; right: 12px; font-size: 0.74rem; padding: 4px 10px; }
@@ -842,6 +864,7 @@ function toggleModalZoom(event) {
     event.stopPropagation();
     const modal = document.getElementById('zoomModal');
     const modalImg = document.getElementById('zoomModalImg');
+    if (!modal || !modalImg) return;
     const isZoomed = modal.classList.toggle('zoomed');
     if (isZoomed) {
         updateModalZoomOrigin(event.clientX, event.clientY);
@@ -850,13 +873,14 @@ function toggleModalZoom(event) {
     }
 }
 
-// Panning (desktop + mobile) dentro il modal zoomato e swipe sulla galleria
+// Panning (desktop + mobile) dentro il modal zoomato e swipe (touch mobile + touchpad desktop) sulla galleria
 (function initZoomAndSwipe() {
     const el = document.getElementById('detailMainVisual');
     const modal = document.getElementById('zoomModal');
     const modalImg = document.getElementById('zoomModalImg');
     if (!el || !modal || !modalImg) return;
     let startX = 0;
+    let wheelLocked = false;
 
     modal.addEventListener('mousemove', e => {
         if (modal.classList.contains('zoomed')) {
@@ -871,6 +895,7 @@ function toggleModalZoom(event) {
         }
     }, { passive: false });
 
+    // Swipe con dito su mobile
     el.addEventListener('touchstart', e => {
         startX = e.changedTouches[0].clientX;
     }, { passive: true });
@@ -884,6 +909,20 @@ function toggleModalZoom(event) {
             selectView(nextIdx);
         }
     }, { passive: true });
+
+    // Swipe orizzontale con touchpad su desktop
+    el.addEventListener('wheel', e => {
+        if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25) {
+            e.preventDefault();
+            if (wheelLocked) return;
+            wheelLocked = true;
+            const total = currentProduct.views.length;
+            const nextIdx = e.deltaX > 0 ? (currentViewIdx + 1) % total : (currentViewIdx - 1 + total) % total;
+            selectView(nextIdx);
+            setTimeout(() => { wheelLocked = false; }, 380);
+        }
+    }, { passive: false });
 })();
 
 function closeDetail() {
