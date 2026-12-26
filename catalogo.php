@@ -17,7 +17,7 @@ if (session_status() === PHP_SESSION_NONE) {
             --text-dark: #1a1a1a;
             --text-muted: #555555;
         }
-- { box-sizing: border-box; }
+        * { box-sizing: border-box; }
         html, body {
             overflow-x: hidden;
             width: 100%;
@@ -243,7 +243,7 @@ if (session_status() === PHP_SESSION_NONE) {
             gap: 48px;
             align-items: start;
         }
-        .gallery { display: flex; gap: 16px; }
+        .gallery { display: flex; gap: 16px; min-width: 0; }
         .thumbs { display: flex; flex-direction: column; gap: 12px; }
         .thumb-btn {
             width: 82px;
