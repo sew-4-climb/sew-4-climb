@@ -107,6 +107,20 @@ if (session_status() === PHP_SESSION_NONE) {
             height: 100%;
             object-fit: cover;
             z-index: 1;
+            transition: opacity 0.35s ease;
+        }
+        .card-visual img.hover-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .prod-card:hover .card-visual img.hover-photo {
+            opacity: 1;
         }
         .card-visual::after {
             content: '';
@@ -662,7 +676,20 @@ let currentProduct = null;
 let currentViewIdx = 0;
 let stopMotionTimer = null;
 let stopMotionIdx = 0;
+let stopMotionPreloaded = false;
 const STOPMOTION_FRAMES = Array.from({ length: 12 }, (_, i) => `img/stopmotion/frame-${String(i + 1).padStart(2, '0')}.jpg`);
+
+function preloadStopMotionFrames() {
+    if (stopMotionPreloaded) return;
+    stopMotionPreloaded = true;
+    STOPMOTION_FRAMES.forEach((src, i) => {
+        if (i === 0) return;
+        setTimeout(() => {
+            const pre = new Image();
+            pre.src = src;
+        }, i * 180);
+    });
+}
 
 function stopStopMotion() {
     if (stopMotionTimer) {
@@ -676,6 +703,7 @@ function startStopMotion() {
     stopMotionIdx = 0;
     const mainImg = document.getElementById('detailMainImg');
     if (!mainImg) return;
+    preloadStopMotionFrames();
     mainImg.src = STOPMOTION_FRAMES[0];
     stopMotionTimer = setInterval(() => {
         stopMotionIdx = (stopMotionIdx + 1) % STOPMOTION_FRAMES.length;
@@ -747,11 +775,15 @@ function renderCatalog(filter, btn) {
         const card = document.createElement('div');
         card.className = 'prod-card';
         card.onclick = () => openDetail(p.id);
+        const hoverImgHtml = (p.views && p.views[1] && p.views[1].img)
+            ? `<img class="hover-photo" src="${p.views[1].img}" alt="${p.title} - ${p.views[1].label}" loading="lazy" decoding="async" onerror="this.remove();">`
+            : '';
         card.innerHTML = `
             <div class="card-visual" style="background: #eae6de;">
-                <img class="real-photo" src="${p.views[0].img}" alt="${p.title}" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, ${p.color}dd, ${p.color})'; this.nextElementSibling.nextElementSibling.style.display='flex';">
+                <img class="real-photo" src="${p.views[0].img}" alt="${p.title}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, ${p.color}dd, ${p.color})'; this.parentElement.querySelector('.card-fallback').style.display='flex';">
+                ${hoverImgHtml}
                 <span class="card-badge">${p.tag}</span>
-                <div style="display:none; flex-direction:column; align-items:center; justify-content:center;">
+                <div class="card-fallback" style="display:none; flex-direction:column; align-items:center; justify-content:center;">
                     <div style="font-size:3.2rem; margin-bottom:8px;">${p.emoji}</div>
                     <strong style="text-transform:uppercase; font-size:0.9rem;">${p.title}</strong>
                 </div>
@@ -812,15 +844,17 @@ function openDetail(id) {
     const dots = document.getElementById('detailDots');
     dots.innerHTML = '';
     p.views.forEach((v, idx) => {
-        // Precarica le immagini del prodotto per uno scorrimento istantaneo senza flash
-        const pre = new Image();
-        pre.src = v.img;
+        // Precarica solo la seconda foto per non appesantire il 4G con tutto lo stop motion
+        if (idx === 1 && !v.isStopMotion) {
+            const pre = new Image();
+            pre.src = v.img;
+        }
 
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'thumb-btn' + (idx === 0 ? ' active' : '');
         b.style.background = v.bg;
-        b.innerHTML = `<img class="real-photo" src="${v.img}" alt="${v.label}" onerror="this.style.display='none'"><span>${v.label}</span>`;
+        b.innerHTML = `<img class="real-photo" src="${v.img}" alt="${v.label}" loading="lazy" decoding="async" onerror="this.style.display='none'"><span>${v.label}</span>`;
         b.onclick = () => selectView(idx);
         thumbs.appendChild(b);
 
@@ -833,6 +867,9 @@ function openDetail(id) {
     });
 
     selectView(0);
+    if (p.views.some(v => v.isStopMotion)) {
+        setTimeout(preloadStopMotionFrames, 1500);
+    }
     document.getElementById('listView').style.display = 'none';
     document.getElementById('detailView').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
