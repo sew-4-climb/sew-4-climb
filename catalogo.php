@@ -680,7 +680,7 @@ function startStopMotion() {
     stopMotionTimer = setInterval(() => {
         stopMotionIdx = (stopMotionIdx + 1) % STOPMOTION_FRAMES.length;
         mainImg.src = STOPMOTION_FRAMES[stopMotionIdx];
-    }, 550);
+    }, 950);
 }
 
 function renderCarabiners(score, max = 5) {
@@ -909,8 +909,11 @@ function toggleModalZoom(event) {
     const el = document.getElementById('detailMainVisual');
     const modal = document.getElementById('zoomModal');
     const modalImg = document.getElementById('zoomModalImg');
+    const mainImg = document.getElementById('detailMainImg');
     if (!el || !modal || !modalImg) return;
     let startX = 0;
+    let currentX = 0;
+    let isDragging = false;
     let wheelLocked = false;
 
     modal.addEventListener('mousemove', e => {
@@ -926,18 +929,55 @@ function toggleModalZoom(event) {
         }
     }, { passive: false });
 
-    // Swipe con dito su mobile
+    // Swipe con dito su mobile (segue il dito in tempo reale)
     el.addEventListener('touchstart', e => {
-        startX = e.changedTouches[0].clientX;
+        if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
+        startX = e.touches[0].clientX;
+        currentX = 0;
+        isDragging = true;
+        if (mainImg) {
+            mainImg.style.transition = 'none';
+        }
     }, { passive: true });
 
-    el.addEventListener('touchend', e => {
+    el.addEventListener('touchmove', e => {
+        if (!isDragging || !mainImg) return;
+        currentX = e.touches[0].clientX - startX;
+        if (Math.abs(currentX) > 6) {
+            const clamped = Math.max(-140, Math.min(140, currentX));
+            const opacity = Math.max(0.55, 1 - Math.abs(clamped) / 360);
+            mainImg.style.transform = `translateX(${clamped}px)`;
+            mainImg.style.opacity = opacity;
+        }
+    }, { passive: true });
+
+    el.addEventListener('touchend', () => {
+        if (!isDragging) return;
+        isDragging = false;
         if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
-        const diff = e.changedTouches[0].clientX - startX;
-        if (Math.abs(diff) > 45) {
-            const total = currentProduct.views.length;
-            const nextIdx = diff < 0 ? (currentViewIdx + 1) % total : (currentViewIdx - 1 + total) % total;
+        const total = currentProduct.views.length;
+        const threshold = 50;
+
+        if (mainImg) {
+            mainImg.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
+            mainImg.style.transform = 'translateX(0)';
+            mainImg.style.opacity = '1';
+        }
+
+        if (Math.abs(currentX) > threshold) {
+            const nextIdx = currentX < 0 ? (currentViewIdx + 1) % total : (currentViewIdx - 1 + total) % total;
             selectView(nextIdx);
+        }
+        currentX = 0;
+    }, { passive: true });
+
+    el.addEventListener('touchcancel', () => {
+        isDragging = false;
+        currentX = 0;
+        if (mainImg) {
+            mainImg.style.transition = 'transform 0.2s ease-out, opacity 0.2s ease-out';
+            mainImg.style.transform = 'translateX(0)';
+            mainImg.style.opacity = '1';
         }
     }, { passive: true });
 
