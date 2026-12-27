@@ -294,6 +294,32 @@ if (session_status() === PHP_SESSION_NONE) {
             min-height: 340px;
             max-height: 560px;
             border-radius: 0;
+            position: relative;
+            background: #e9ecef;
+            box-shadow: 0 18px 36px rgba(0,0,0,0.1);
+            overflow: hidden;
+            cursor: zoom-in;
+        }
+        /* Carosello stile Instagram: tutte le slide affiancate in orizzontale */
+        .slides-track {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .slides-track::-webkit-scrollbar {
+            display: none;
+        }
+        .slide-item {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -301,13 +327,11 @@ if (session_status() === PHP_SESSION_NONE) {
             color: white;
             text-align: center;
             padding: 30px;
-            position: relative;
-            background: #e9ecef;
-            box-shadow: 0 18px 36px rgba(0,0,0,0.1);
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
             overflow: hidden;
-            cursor: zoom-in;
         }
-        .main-visual img.real-photo {
+        .slide-item img.real-photo {
             position: absolute;
             inset: 0;
             width: 100%;
@@ -317,7 +341,7 @@ if (session_status() === PHP_SESSION_NONE) {
             transition: transform 0.25s ease;
             transform-origin: center center;
         }
-        .main-visual:hover img.real-photo {
+        .main-visual:hover .slide-item img.real-photo {
             transform: scale(1.03);
         }
         .slide-counter {
@@ -500,14 +524,9 @@ if (session_status() === PHP_SESSION_NONE) {
                 <div class="thumbs" id="detailThumbs"></div>
                 <div class="main-visual-wrap">
                     <div class="main-visual" id="detailMainVisual" onclick="openFullscreenModal()">
-                        <img id="detailMainImg" class="real-photo" src="" alt="" style="display:none;" onerror="this.style.display='none'; document.getElementById('detailPlaceholder').style.display='block';" onload="this.style.display='block'; document.getElementById('detailPlaceholder').style.display='none';">
+                        <div class="slides-track" id="detailSlidesTrack"></div>
                         <span class="card-badge" id="detailBadge" style="top:18px; left:18px; font-size:0.75rem;"></span>
                         <span class="slide-counter" id="detailCounter">1/1</span>
-                        <div id="detailPlaceholder">
-                            <div id="detailEmoji" style="font-size:4.8rem; margin-bottom:14px;"></div>
-                            <div id="detailViewLabel" style="font-size:1.8rem; font-weight:900; text-transform:uppercase;"></div>
-                            <div id="detailViewSub" style="font-size:0.95rem; opacity:0.9; margin-top:8px;"></div>
-                        </div>
                     </div>
                     <div class="slider-dots" id="detailDots"></div>
                 </div>
@@ -701,14 +720,44 @@ function stopStopMotion() {
 function startStopMotion() {
     stopStopMotion();
     stopMotionIdx = 0;
-    const mainImg = document.getElementById('detailMainImg');
-    if (!mainImg) return;
+    const smImg = document.getElementById('stopMotionImg');
+    if (!smImg) return;
     preloadStopMotionFrames();
-    mainImg.src = STOPMOTION_FRAMES[0];
-    stopMotionTimer = setInterval(() => {
-        stopMotionIdx = (stopMotionIdx + 1) % STOPMOTION_FRAMES.length;
-        mainImg.src = STOPMOTION_FRAMES[stopMotionIdx];
-    }, 950);
+    if (smImg.parentElement) {
+        smImg.parentElement.style.background = '#e9ecef';
+    }
+    smImg.src = STOPMOTION_FRAMES[0];
+
+    const scheduleNextFrame = () => {
+        stopMotionTimer = setTimeout(() => {
+            if (!stopMotionTimer) return;
+            const nextIdx = (stopMotionIdx + 1) % STOPMOTION_FRAMES.length;
+            const nextSrc = STOPMOTION_FRAMES[nextIdx];
+            const loader = new Image();
+
+            const showFrame = () => {
+                if (!stopMotionTimer) return;
+                stopMotionIdx = nextIdx;
+                smImg.src = nextSrc;
+                scheduleNextFrame();
+            };
+
+            loader.onload = () => {
+                if (typeof loader.decode === 'function') {
+                    loader.decode().then(showFrame).catch(showFrame);
+                } else {
+                    showFrame();
+                }
+            };
+            loader.onerror = () => {
+                // Se il frame fallisce il caricamento, resta sull'immagine attuale e riprova al giro successivo
+                scheduleNextFrame();
+            };
+            loader.src = nextSrc;
+        }, 950);
+    };
+
+    scheduleNextFrame();
 }
 
 function renderCarabiners(score, max = 5) {
@@ -816,7 +865,6 @@ function openDetail(id) {
     document.getElementById('detailReviewsWrap').innerHTML = buildReviewsMarkup(p, 'detail-' + p.id);
     document.getElementById('detailDesc').innerText = p.fullDesc;
     document.getElementById('detailBadge').innerText = p.tag;
-    document.getElementById('detailEmoji').innerText = p.emoji;
 
     document.getElementById('detailSpecs').innerHTML = p.specs.map(s => `<span class="spec-pill">${s}</span>`).join('');
     document.getElementById('detailFeatures').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
@@ -843,12 +891,30 @@ function openDetail(id) {
     thumbs.innerHTML = '';
     const dots = document.getElementById('detailDots');
     dots.innerHTML = '';
+    const track = document.getElementById('detailSlidesTrack');
+    track.innerHTML = '';
+
     p.views.forEach((v, idx) => {
         // Precarica solo la seconda foto per non appesantire il 4G con tutto lo stop motion
         if (idx === 1 && !v.isStopMotion) {
             const pre = new Image();
             pre.src = v.img;
         }
+
+        // Slide reale affiancata nel carosello stile Instagram
+        const slide = document.createElement('div');
+        slide.className = 'slide-item';
+        slide.style.background = v.bg;
+        const imgIdAttr = v.isStopMotion ? 'id="stopMotionImg"' : '';
+        slide.innerHTML = `
+            <img ${imgIdAttr} class="real-photo" src="${v.img}" alt="${v.label}" loading="${idx <= 1 ? 'eager' : 'lazy'}" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" onload="this.style.display='block'; this.nextElementSibling.style.display='none';">
+            <div class="slide-placeholder" style="display:none;">
+                <div style="font-size:4.8rem; margin-bottom:14px;">${p.emoji}</div>
+                <div style="font-size:1.8rem; font-weight:900; text-transform:uppercase;">${v.label}</div>
+                <div style="font-size:0.95rem; opacity:0.9; margin-top:8px;">${v.sub}</div>
+            </div>
+        `;
+        track.appendChild(slide);
 
         const b = document.createElement('button');
         b.type = 'button';
@@ -866,7 +932,8 @@ function openDetail(id) {
         dots.appendChild(d);
     });
 
-    selectView(0);
+    track.scrollLeft = 0;
+    syncActiveSlideUI(0);
     if (p.views.some(v => v.isStopMotion)) {
         setTimeout(preloadStopMotionFrames, 1500);
     }
@@ -875,35 +942,34 @@ function openDetail(id) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function selectView(idx) {
+function syncActiveSlideUI(idx) {
     if (!currentProduct) return;
+    if (currentViewIdx === idx && stopMotionTimer && currentProduct.views[idx]?.isStopMotion) return;
     stopStopMotion();
     currentViewIdx = idx;
     const v = currentProduct.views[idx];
-    const mainVisual = document.getElementById('detailMainVisual');
-    const mainImg = document.getElementById('detailMainImg');
-
-    mainVisual.style.background = v.bg;
-    document.getElementById('detailViewLabel').innerText = v.label;
-    document.getElementById('detailViewSub').innerText = v.sub;
     document.getElementById('detailCounter').innerText = (idx + 1) + '/' + currentProduct.views.length;
-
-    // Non nascondere l'immagine durante il cambio per evitare il flash dell'emoji
-    if (mainImg.getAttribute('src') !== v.img) {
-        mainImg.src = v.img;
-    }
-
     document.querySelectorAll('.thumb-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.slider-dot').forEach((d, i) => d.classList.toggle('active', i === idx));
 
-    if (v.isStopMotion) {
+    if (v && v.isStopMotion) {
         startStopMotion();
     }
 }
 
+function selectView(idx) {
+    if (!currentProduct) return;
+    const track = document.getElementById('detailSlidesTrack');
+    if (!track) return;
+    track.scrollTo({ left: idx * track.clientWidth, behavior: 'smooth' });
+    syncActiveSlideUI(idx);
+}
+
 function openFullscreenModal() {
-    const img = document.getElementById('detailMainImg');
-    if (!img || img.style.display !== 'block' || !img.src) return;
+    const track = document.getElementById('detailSlidesTrack');
+    const activeSlide = track ? track.children[currentViewIdx] : null;
+    const img = activeSlide ? activeSlide.querySelector('img.real-photo') : null;
+    if (!img || img.style.display === 'none' || !img.src) return;
     const modal = document.getElementById('zoomModal');
     const modalImg = document.getElementById('zoomModalImg');
     modalImg.src = img.src;
@@ -941,17 +1007,13 @@ function toggleModalZoom(event) {
     }
 }
 
-// Panning (desktop + mobile) dentro il modal zoomato e swipe (touch mobile + touchpad desktop) sulla galleria
+// Panning (desktop + mobile) dentro il modal zoomato e sync del carosello nativo stile Instagram
 (function initZoomAndSwipe() {
-    const el = document.getElementById('detailMainVisual');
+    const track = document.getElementById('detailSlidesTrack');
     const modal = document.getElementById('zoomModal');
     const modalImg = document.getElementById('zoomModalImg');
-    const mainImg = document.getElementById('detailMainImg');
-    if (!el || !modal || !modalImg) return;
-    let startX = 0;
-    let currentX = 0;
-    let isDragging = false;
-    let wheelLocked = false;
+    if (!track || !modal || !modalImg) return;
+    let scrollRaf = null;
 
     modal.addEventListener('mousemove', e => {
         if (modal.classList.contains('zoomed')) {
@@ -966,71 +1028,18 @@ function toggleModalZoom(event) {
         }
     }, { passive: false });
 
-    // Swipe con dito su mobile (segue il dito in tempo reale)
-    el.addEventListener('touchstart', e => {
-        if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
-        startX = e.touches[0].clientX;
-        currentX = 0;
-        isDragging = true;
-        if (mainImg) {
-            mainImg.style.transition = 'none';
-        }
+    // Aggiorna contatore, pallini, miniature e stop-motion mentre scorri (touch mobile o touchpad desktop)
+    track.addEventListener('scroll', () => {
+        if (!currentProduct || !track.clientWidth) return;
+        if (scrollRaf) cancelAnimationFrame(scrollRaf);
+        scrollRaf = requestAnimationFrame(() => {
+            const idx = Math.round(track.scrollLeft / track.clientWidth);
+            const clamped = Math.max(0, Math.min(currentProduct.views.length - 1, idx));
+            if (clamped !== currentViewIdx) {
+                syncActiveSlideUI(clamped);
+            }
+        });
     }, { passive: true });
-
-    el.addEventListener('touchmove', e => {
-        if (!isDragging || !mainImg) return;
-        currentX = e.touches[0].clientX - startX;
-        if (Math.abs(currentX) > 6) {
-            const clamped = Math.max(-140, Math.min(140, currentX));
-            const opacity = Math.max(0.55, 1 - Math.abs(clamped) / 360);
-            mainImg.style.transform = `translateX(${clamped}px)`;
-            mainImg.style.opacity = opacity;
-        }
-    }, { passive: true });
-
-    el.addEventListener('touchend', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
-        const total = currentProduct.views.length;
-        const threshold = 50;
-
-        if (mainImg) {
-            mainImg.style.transition = 'transform 0.22s ease-out, opacity 0.22s ease-out';
-            mainImg.style.transform = 'translateX(0)';
-            mainImg.style.opacity = '1';
-        }
-
-        if (Math.abs(currentX) > threshold) {
-            const nextIdx = currentX < 0 ? (currentViewIdx + 1) % total : (currentViewIdx - 1 + total) % total;
-            selectView(nextIdx);
-        }
-        currentX = 0;
-    }, { passive: true });
-
-    el.addEventListener('touchcancel', () => {
-        isDragging = false;
-        currentX = 0;
-        if (mainImg) {
-            mainImg.style.transition = 'transform 0.2s ease-out, opacity 0.2s ease-out';
-            mainImg.style.transform = 'translateX(0)';
-            mainImg.style.opacity = '1';
-        }
-    }, { passive: true });
-
-    // Swipe orizzontale con touchpad su desktop
-    el.addEventListener('wheel', e => {
-        if (!currentProduct || !currentProduct.views || currentProduct.views.length < 2) return;
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 25) {
-            e.preventDefault();
-            if (wheelLocked) return;
-            wheelLocked = true;
-            const total = currentProduct.views.length;
-            const nextIdx = e.deltaX > 0 ? (currentViewIdx + 1) % total : (currentViewIdx - 1 + total) % total;
-            selectView(nextIdx);
-            setTimeout(() => { wheelLocked = false; }, 380);
-        }
-    }, { passive: false });
 })();
 
 function closeDetail() {
