@@ -245,52 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-
-    // 4. Elimina recensione
-    if (isset($_POST['azione']) && $_POST['azione'] === 'elimina_recensione' && isset($pdo) && $pdo !== null) {
-        $id_rec = (int)($_POST['id_rec'] ?? 0);
-        if ($id_rec > 0) {
-            try {
-                $stmt = $pdo->prepare("DELETE FROM recensioni WHERE id = ?");
-                $stmt->execute([$id_rec]);
-                $messaggio = "<div class='alert success'>✓ Recensione eliminata definitivamente.</div>";
-            } catch (PDOException $e) {
-                $messaggio = "<div class='alert error'>Errore eliminazione recensione: " . $e->getMessage() . "</div>";
-            }
-        }
-    }
-
-    // 5. Segnala/Nascondi o Ripristina recensione (usata: 1 = visibile, 2 = segnalata/nascosta)
-    if (isset($_POST['azione']) && $_POST['azione'] === 'toggle_segnala_recensione' && isset($pdo) && $pdo !== null) {
-        $id_rec = (int)($_POST['id_rec'] ?? 0);
-        $nuovo_stato = (int)($_POST['nuovo_stato'] ?? 2);
-        if ($id_rec > 0 && in_array($nuovo_stato, [1, 2], true)) {
-            try {
-                $stmt = $pdo->prepare("UPDATE recensioni SET usata = ? WHERE id = ?");
-                $stmt->execute([$nuovo_stato, $id_rec]);
-                $messaggio = $nuovo_stato === 2
-                    ? "<div class='alert success'>⚠ Recensione segnalata e nascosta dal catalogo.</div>"
-                    : "<div class='alert success'>✓ Recensione ripristinata e resa visibile nel catalogo.</div>";
-            } catch (PDOException $e) {
-                $messaggio = "<div class='alert error'>Errore aggiornamento recensione: " . $e->getMessage() . "</div>";
-            }
-        }
-    }
 }
-
-$recensioni_admin = [];
-if (isset($pdo) && $pdo !== null) {
-    try {
-        $recensioni_admin = $pdo->query("SELECT id, prodotto_id, autore, punteggio, testo, usata, data_creazione FROM recensioni WHERE usata IN (1, 2) ORDER BY data_creazione DESC")->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-        $recensioni_admin = [];
-    }
-}
-$prodotti_labels = [
-    'sacchetto-piccolo' => 'Sacchettino Piccolo',
-    'sacchetto-grande'  => 'Sacchettino Grande',
-    'portatabacco'      => 'Portatabacco'
-];
 
 $stoffe = [];
 if (isset($pdo) && $pdo !== null) {
@@ -511,6 +466,7 @@ function renderTabellaStoffe($lista) {
         </div>
         <div class="header-nav">
             <a href="index.php" style="color: #2c5e3b; font-weight: bold; text-decoration: none; font-size:0.9rem;">&larr; Home</a>
+            <a href="recensioni_admin.php" style="color: #2c5e3b; font-weight: bold; text-decoration: none; font-size:0.9rem;">Recensioni</a>
             <a href="catalogo.php" style="color: #2c5e3b; font-weight: bold; text-decoration: none; font-size:0.9rem;">Catalogo &rarr;</a>
             <a href="reset.php" class="btn-logout">Logout</a>
         </div>
@@ -615,12 +571,7 @@ function renderTabellaStoffe($lista) {
         </div>
         <?php renderTabellaStoffe($gruppi['bottoni']); ?>
     </div>
-
-    <div class="card">
-        <div class="section-header" style="border-bottom-color: #2c5e3b; flex-wrap: wrap; gap: 10px;">
-            <h3>⭐ Gestione Recensioni Clienti (<?= count($recensioni_admin) ?>)</h3>
-            <a href="recensione.php" class="btn-camera" style="background:#2c5e3b; text-decoration:none; font-size:0.85rem; padding:8px 14px;">+ Nuova Recensione (Modalità Admin)</a>
-        </div>
+</div>
         <?php if (empty($recensioni_admin)): ?>
             <p style="color:#888; margin:15px 0;">Nessuna recensione inviata ancora.</p>
         <?php else: ?>

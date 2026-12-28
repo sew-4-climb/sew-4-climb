@@ -84,116 +84,124 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$errore && $recensione_record) {
         :root {
             --primary: #2c5e3b;
             --primary-dark: #21472c;
-            --bg: #f8f6f2;
-            --border: #e2ded6;
-            --text: #1c1b19;
+            --bg: #f6f4ef;
+            --border: #d8d3c8;
+            --text: #22201d;
             --muted: #66635c;
         }
         * { box-sizing: border-box; }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: Georgia, "Times New Roman", serif;
             background: var(--bg);
             color: var(--text);
             margin: 0;
-            padding: 32px 16px;
+            padding: 40px 18px;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
         .card {
             width: 100%;
-            max-width: 480px;
+            max-width: 460px;
+            margin: 0 auto;
             background: #fff;
             border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 32px 26px;
+            padding: 34px 28px;
         }
         .brand {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             font-size: 0.78rem;
-            font-weight: 800;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--primary);
-            margin-bottom: 6px;
-        }
-        h1 { margin: 0 0 8px; font-size: 1.55rem; font-weight: 700; }
-        .sub { margin: 0 0 22px; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
-        .prod-pill {
-            display: inline-block;
-            background: #f4f8f5;
-            border: 1px solid #c8dbc9;
-            color: var(--primary-dark);
-            font-size: 0.82rem;
             font-weight: 700;
-            padding: 5px 10px;
-            border-radius: 4px;
-            margin-bottom: 18px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #ece8e0;
+        }
+        h1 { margin: 0 0 8px; font-size: 1.5rem; font-weight: normal; color: #1a1a1a; }
+        .sub { margin: 0 0 20px; color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
+        .prod-pill {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: inline-block;
+            color: var(--primary-dark);
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--primary);
+            padding-bottom: 2px;
+            margin-bottom: 22px;
         }
         label {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             display: block;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             font-weight: 600;
+            color: #444;
             margin-bottom: 6px;
         }
-        input[type="text"], textarea {
+        input[type="text"], textarea, select {
             width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #d4cfc5;
-            border-radius: 4px;
-            font-size: 0.95rem;
+            padding: 10px 11px;
+            border: 1px solid #cfc9bc;
+            background: #fff;
+            font-size: 0.96rem;
             font-family: inherit;
-            margin-bottom: 16px;
-        }
-        input:focus, textarea:focus { outline: none; border-color: var(--primary); }
-        .carabiner-picker {
-            display: flex;
-            gap: 8px;
+            color: var(--text);
             margin-bottom: 18px;
         }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); }
+        .carabiner-picker {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
         .carabiner-btn {
-            background: #faf8f5;
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 10px;
+            background: #faf9f6;
+            border: 1px solid #d5cfc3;
+            padding: 9px;
             cursor: pointer;
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: border-color 0.15s, background 0.15s;
         }
         .carabiner-btn.active {
             border-color: var(--primary);
-            background: #f4f8f5;
+            background: #f2f6f3;
         }
-        .carabiner-btn svg { width: 24px; height: 24px; }
+        .carabiner-btn svg { width: 22px; height: 22px; }
         .btn-submit {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             width: 100%;
             background: var(--primary);
             color: #fff;
             border: none;
-            padding: 14px;
-            border-radius: 4px;
-            font-size: 0.96rem;
+            padding: 13px;
+            font-size: 0.94rem;
             font-weight: 600;
             cursor: pointer;
         }
         .btn-submit:hover { background: var(--primary-dark); }
         .alert {
-            padding: 14px 16px;
-            border-radius: 4px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 12px 14px;
             font-size: 0.9rem;
             line-height: 1.45;
             margin-bottom: 16px;
+            border-left: 3px solid #a82020;
+            background: #fdf6f6;
+            color: #8c1d1d;
         }
-        .alert.error { background: #fdf2f2; color: #a82020; border: 1px solid #f0c9c9; }
-        .alert.success { background: #f4f8f5; color: var(--primary-dark); border: 1px solid #c8dbc9; text-align: center; }
+        .alert.success {
+            border-left-color: var(--primary);
+            background: #f4f7f5;
+            color: var(--primary-dark);
+            text-align: center;
+        }
         .back-link {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             display: inline-block;
             margin-top: 16px;
             color: var(--muted);
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             text-decoration: none;
         }
         .back-link:hover { text-decoration: underline; color: var(--text); }
@@ -231,8 +239,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$errore && $recensione_record) {
             <input type="hidden" name="punteggio" id="punteggioInput" value="5">
 
             <?php if ($is_admin && (empty($token) || (int)($recensione_record['usata'] ?? 0) === 1)): ?>
-                <label for="prodotto_id">Prodotto (Modalità Admin)</label>
-                <select id="prodotto_id" name="prodotto_id" style="width:100%; padding:10px 12px; border:1px solid #d4cfc5; border-radius:4px; font-size:0.95rem; font-family:inherit; margin-bottom:16px; background:#fff;">
+                <label for="prodotto_id">Prodotto</label>
+                <select id="prodotto_id" name="prodotto_id">
                     <?php foreach ($prodotti_nomi as $pid => $plabel): ?>
                         <option value="<?= htmlspecialchars($pid) ?>" <?= ($recensione_record['prodotto_id'] === $pid) ? 'selected' : '' ?>>
                             <?= htmlspecialchars($plabel) ?>
