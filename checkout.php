@@ -23,8 +23,22 @@ $subtotale = 0;
 foreach ($cart as $item) {
     $subtotale += (float)($item['prezzo'] ?? 0);
 }
-$soglia_spedizione_gratis = 60.00;
+$soglia_spedizione_gratis = 45.00;
 $costo_standard = ($subtotale >= $soglia_spedizione_gratis) ? 0.00 : 6.90;
+
+// Incolla qui il tuo Payment Link di Stripe quando sarà pronto
+$stripe_payment_link = '';
+
+function getProductThumb($nome) {
+    $n = mb_strtolower($nome);
+    if (str_contains($n, 'portatabacco')) {
+        return 'img/catalogo/portatabacco-chiuso.jpg';
+    }
+    if (str_contains($n, 'piccolo')) {
+        return 'img/catalogo/piccolo-fronte.jpg';
+    }
+    return 'img/catalogo/grande-fronte.jpg';
+}
 
 $messaggio = '';
 $riepilogo_finale = [];
@@ -139,6 +153,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
         ];
 
         unset($_SESSION['cart']);
+
+        if ($pagamento_scelto === 'carta' && !empty($stripe_payment_link)) {
+            header('Location: ' . $stripe_payment_link);
+            exit;
+        }
+
         $messaggio = "success";
     }
 }
@@ -153,46 +173,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
         :root {
             --primary: #2c5e3b;
             --primary-dark: #21472c;
-            --bg-cream: #FEFDFD;
+            --bg-cream: #f8f6f2;
+            --border: #e2ded6;
+            --text: #1c1b19;
+            --muted: #66635c;
         }
         * { box-sizing: border-box; }
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-cream); margin: 0; padding: 36px 16px; color: #333; }
-        .container { max-width: 720px; margin: 0 auto; background: white; padding: 34px; border-radius: 20px; box-shadow: 0 4px 25px rgba(0,0,0,0.06); }
-        h1 { color: #1a1a1a; margin-top: 0; font-size: 1.85rem; }
-        .user-badge { background: rgba(44, 94, 59, 0.08); border: 1px solid rgba(44, 94, 59, 0.25); padding: 14px 18px; border-radius: 12px; color: var(--primary); font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; font-size: 0.94rem; }
-        .section-box { background: #fafafa; border: 1px solid #eee; padding: 20px; border-radius: 14px; margin-bottom: 20px; }
-        .section-title { margin: 0 0 14px; font-size: 1.05rem; font-weight: 800; color: #1a1a1a; display: flex; align-items: center; gap: 8px; }
-        .step-badge { background: var(--primary); color: white; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 800; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-cream); margin: 0; padding: 32px 16px; color: var(--text); line-height: 1.45; }
+        .container { max-width: 1040px; margin: 0 auto; background: #fff; padding: 36px 40px; border: 1px solid var(--border); border-radius: 6px; }
+        h1 { color: var(--text); margin: 0 0 6px; font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+        .user-badge { color: var(--muted); font-size: 0.88rem; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+        .checkout-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 40px; align-items: start; }
+        .checkout-summary-col { position: sticky; top: 24px; background: #faf8f5; border: 1px solid var(--border); border-radius: 6px; padding: 24px; }
+        .section-box { padding: 20px 0; border-bottom: 1px solid var(--border); }
+        .section-box:first-child { padding-top: 0; }
+        .section-box:last-of-type { border-bottom: none; padding-bottom: 0; }
+        .section-title { margin: 0 0 14px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .full { grid-column: span 2; }
-        label.field-label { display: block; font-size: 0.82rem; font-weight: 700; color: #555; margin-bottom: 5px; }
+        label.field-label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 5px; }
         input[type="text"], input[type="email"], input[type="tel"], textarea {
-            width: 100%; padding: 11px 13px; border: 1px solid #d5d0c5; border-radius: 10px; font-size: 0.94rem; font-family: inherit; background: white;
+            width: 100%; padding: 10px 12px; border: 1px solid #d4cfc5; border-radius: 4px; font-size: 0.94rem; font-family: inherit; background: #fff; color: var(--text);
         }
         input:focus, textarea:focus { outline: none; border-color: var(--primary); }
         .option-card {
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
-            background: white; border: 1.5px solid #e2ddd3; border-radius: 12px; padding: 14px 16px;
-            margin-bottom: 10px; cursor: pointer; transition: all 0.2s ease;
+            background: #fff; border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px;
+            margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
         }
         .option-card:last-child { margin-bottom: 0; }
-        .option-card:hover { border-color: var(--primary); }
-        .option-card.active { border-color: var(--primary); background: rgba(44, 94, 59, 0.05); }
+        .option-card:hover { border-color: #b8b2a6; }
+        .option-card.active { border-color: var(--primary); background: #f4f8f5; }
         .option-left { display: flex; align-items: center; gap: 12px; }
-        .option-left input[type="radio"] { accent-color: var(--primary); width: 18px; height: 18px; margin: 0; }
-        .option-title { font-weight: 700; font-size: 0.95rem; color: #1a1a1a; display: block; }
-        .option-sub { font-size: 0.8rem; color: #666; }
-        .option-price { font-weight: 800; color: var(--primary); font-size: 0.95rem; white-space: nowrap; }
-        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.98rem; color: #444; }
-        .summary-total { display: flex; justify-content: space-between; font-weight: 900; font-size: 1.25rem; color: #1a1a1a; border-top: 1px solid #e5e5e5; padding-top: 12px; margin-top: 10px; }
-        .btn-pay { background: var(--primary); color: white; border: none; padding: 18px; font-size: 1.08rem; font-weight: 800; border-radius: 35px; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; transition: background 0.2s; }
+        .option-left input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
+        .option-card.active { border-color: var(--primary); border-width: 1.5px; background: #f4f8f5; }
+        .option-title { font-weight: 600; font-size: 0.93rem; color: var(--text); display: block; }
+        .option-sub { font-size: 0.8rem; color: var(--muted); }
+        .option-price { font-weight: 700; color: var(--text); font-size: 0.92rem; white-space: nowrap; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.94rem; color: var(--muted); }
+        .summary-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; font-size: 0.92rem; color: var(--text); }
+        .summary-item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .summary-item-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); background: #eae6de; flex-shrink: 0; }
+        .summary-item-name { font-weight: 500; line-height: 1.3; }
+        .summary-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.15rem; color: var(--text); border-top: 1px solid var(--border); padding-top: 12px; margin-top: 10px; }
+        .btn-pay { background: var(--primary); color: #fff; border: none; padding: 15px; font-size: 0.98rem; font-weight: 600; border-radius: 4px; cursor: pointer; width: 100%; margin-top: 16px; transition: background 0.15s; }
         .btn-pay:hover { background: var(--primary-dark); }
-        .alert-success { background: #e8f5e9; color: #2e7d32; padding: 30px; border-radius: 16px; text-align: center; border: 1px solid #2e7d32; }
-        .back-link { display: block; text-align: center; margin-top: 20px; color: #666; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
-        .shipping-note { font-size: 0.8rem; color: #2c5e3b; font-weight: 700; margin-top: 8px; }
-        @media (max-width: 640px) {
-            body { padding: 16px 12px; }
-            .container { padding: 22px 18px; }
+        .mobile-sticky-bar { display: none; }
+        .alert-success { background: #f4f8f5; color: var(--primary-dark); padding: 28px; border-radius: 6px; text-align: center; border: 1px solid #c8dbc9; }
+        .back-link { display: inline-block; margin-top: 18px; color: var(--muted); text-decoration: none; font-size: 0.88rem; }
+        .back-link:hover { color: var(--text); text-decoration: underline; }
+        .shipping-note { font-size: 0.8rem; color: var(--primary); margin-top: 8px; }
+        @media (max-width: 860px) {
+            body { padding: 14px 10px 92px; }
+            .container { padding: 20px 16px; }
+            .checkout-grid { grid-template-columns: 1fr; gap: 20px; }
+            .checkout-summary-col { position: static; padding: 18px 16px; }
+            .checkout-summary-col .btn-pay { display: none; }
+            .mobile-sticky-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 14px;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: #fff;
+                border-top: 1px solid var(--border);
+                padding: 12px 16px;
+                z-index: 900;
+                box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+            }
+            .mobile-sticky-total { display: flex; flex-direction: column; line-height: 1.15; }
+            .mobile-sticky-total small { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+            .mobile-sticky-total strong { font-size: 1.12rem; color: var(--text); }
+            .mobile-sticky-bar .btn-pay { margin-top: 0; width: auto; flex: 1; max-width: 220px; padding: 13px 18px; }
+        }
+        @media (max-width: 540px) {
             .form-grid { grid-template-columns: 1fr; }
             .full { grid-column: span 1; }
         }
@@ -203,156 +260,170 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
 <div class="container">
     <?php if ($messaggio === 'success'): ?>
         <div class="alert-success">
-            <h2 style="margin-top:0;">✓ Ordine Confermato con Successo!</h2>
-            <p>Abbiamo registrato il tuo ordine per <strong>€<?= number_format($riepilogo_finale['totale'], 2, ',', '.') ?></strong>.</p>
-            <p style="font-size:0.92rem; color:#256029;">
-                <strong>Spedizione:</strong> <?= htmlspecialchars($riepilogo_finale['spedizione']) ?><br>
-                <strong>Pagamento:</strong> <?= htmlspecialchars($riepilogo_finale['pagamento']) ?>
+            <h2 style="margin-top:0; font-weight:700;">Ordine confermato</h2>
+            <p>Totale registrato: <strong>€<?= number_format($riepilogo_finale['totale'], 2, ',', '.') ?></strong></p>
+            <p style="font-size:0.9rem; color:var(--muted);">
+                Spedizione: <?= htmlspecialchars($riepilogo_finale['spedizione']) ?><br>
+                Pagamento: <?= htmlspecialchars($riepilogo_finale['pagamento']) ?>
             </p>
-            <p>Abbiamo inviato l'email di conferma all'indirizzo <strong><?= htmlspecialchars($riepilogo_finale['email']) ?></strong> e la scheda tecnica al nostro laboratorio sartoriale.</p>
-            <a href="catalogo.php" style="display:inline-block; margin-top:15px; background:var(--primary); color:white; padding:14px 28px; border-radius:30px; text-decoration:none; font-weight:bold;">Torna al Catalogo &rarr;</a>
+            <p style="font-size:0.9rem;">Abbiamo inviato il riepilogo a <strong><?= htmlspecialchars($riepilogo_finale['email']) ?></strong>.</p>
+            <a href="catalogo.php" style="display:inline-block; margin-top:12px; background:var(--primary); color:white; padding:11px 22px; border-radius:4px; text-decoration:none; font-weight:600; font-size:0.92rem;">Torna al catalogo</a>
         </div>
     <?php else: ?>
-        <h1>Riepilogo Ordine & Checkout</h1>
+        <h1>Checkout</h1>
 
         <div class="user-badge">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            <span>Cliente Autenticato: <?= htmlspecialchars($nome) ?> (<?= htmlspecialchars($email) ?>)</span>
+            Accesso effettuato come <strong><?= htmlspecialchars($nome) ?></strong> (<?= htmlspecialchars($email) ?>)
         </div>
 
         <form method="POST" action="checkout.php" id="checkoutForm">
             <input type="hidden" name="conferma_ordine" value="1">
 
-            <!-- STEP 1: DATI CLIENTE -->
-            <div class="section-box">
-                <h3 class="section-title"><span class="step-badge">1</span> I tuoi dati</h3>
-                <div class="form-grid">
-                    <div>
-                        <label class="field-label">Nome e Cognome</label>
-                        <input type="text" name="cliente_nome" value="<?= htmlspecialchars($nome) ?>" required>
-                    </div>
-                    <div>
-                        <label class="field-label">Email di conferma</label>
-                        <input type="email" name="cliente_email" value="<?= htmlspecialchars($email) ?>" required>
-                    </div>
-                    <div class="full">
-                        <label class="field-label">Telefono (per corriere o accordi ritiro)</label>
-                        <input type="tel" name="cliente_tel" placeholder="Es. 333 1234567" required>
-                    </div>
-                </div>
-            </div>
-
-            <!-- STEP 2: SPEDIZIONE -->
-            <div class="section-box">
-                <h3 class="section-title"><span class="step-badge">2</span> Metodo di spedizione</h3>
-
-                <label class="option-card active" onclick="selectOption(this, 'shipping')">
-                    <span class="option-left">
-                        <input type="radio" name="spedizione" value="ritiro" checked onchange="aggiornaSpedizione()">
-                        <span>
-                            <span class="option-title">Ritiro a mano / Falesia / Palestra</span>
-                            <span class="option-sub">Ci accordiamo insieme per la consegna a mano</span>
-                        </span>
-                    </span>
-                    <span class="option-price">Gratis</span>
-                </label>
-
-                <label class="option-card" onclick="selectOption(this, 'shipping')">
-                    <span class="option-left">
-                        <input type="radio" name="spedizione" value="standard" onchange="aggiornaSpedizione()">
-                        <span>
-                            <span class="option-title">Spedizione Standard tracciata Italia (24/48h)</span>
-                            <span class="option-sub">Gratuita per ordini pari o superiori a €60,00</span>
-                        </span>
-                    </span>
-                    <span class="option-price"><?= $costo_standard == 0 ? 'Gratis' : '€' . number_format($costo_standard, 2, ',', '.') ?></span>
-                </label>
-
-                <?php if ($subtotale > 0 && $subtotale < $soglia_spedizione_gratis): ?>
-                    <div class="shipping-note">Aggiungi €<?= number_format($soglia_spedizione_gratis - $subtotale, 2, ',', '.') ?> per ottenere la spedizione gratuita!</div>
-                <?php endif; ?>
-
-                <div id="addressFields" style="display:none; margin-top:14px; padding-top:14px; border-top:1px dashed #ddd;">
-                    <div class="form-grid">
-                        <div class="full">
-                            <label class="field-label">Indirizzo e numero civico</label>
-                            <input type="text" name="indirizzo" id="inputIndirizzo" placeholder="Es. Via Roma 12">
-                        </div>
-                        <div>
-                            <label class="field-label">Città</label>
-                            <input type="text" name="citta" id="inputCitta" placeholder="Es. Firenze">
-                        </div>
-                        <div>
-                            <label class="field-label">CAP</label>
-                            <input type="text" name="cap" id="inputCap" placeholder="Es. 50100">
+            <div class="checkout-grid">
+                <div class="checkout-form-col">
+                    <!-- STEP 1: DATI CLIENTE -->
+                    <div class="section-box">
+                        <h3 class="section-title">I tuoi dati</h3>
+                        <div class="form-grid">
+                            <div>
+                                <label class="field-label">Nome e cognome</label>
+                                <input type="text" name="cliente_nome" value="<?= htmlspecialchars($nome) ?>" required>
+                            </div>
+                            <div>
+                                <label class="field-label">Email</label>
+                                <input type="email" name="cliente_email" value="<?= htmlspecialchars($email) ?>" required>
+                            </div>
+                            <div class="full">
+                                <label class="field-label">Telefono</label>
+                                <input type="tel" name="cliente_tel" placeholder="Es. 333 1234567" required>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- STEP 3: PAGAMENTO -->
-            <div class="section-box">
-                <h3 class="section-title"><span class="step-badge">3</span> Metodo di pagamento</h3>
+                    <!-- STEP 2: SPEDIZIONE -->
+                    <div class="section-box">
+                        <h3 class="section-title">Spedizione</h3>
 
-                <label class="option-card active" onclick="selectOption(this, 'payment')">
-                    <span class="option-left">
-                        <input type="radio" name="pagamento" value="carta" checked>
-                        <span>
-                            <span class="option-title">Carta di Credito / Apple Pay / Google Pay</span>
-                            <span class="option-sub">Pagamento rapido e sicuro (Stripe)</span>
-                        </span>
-                    </span>
-                </label>
+                        <label class="option-card active" onclick="selectOption(this, 'shipping')">
+                            <span class="option-left">
+                                <input type="radio" name="spedizione" value="ritiro" checked onchange="aggiornaSpedizione()">
+                                <span>
+                                    <span class="option-title">Ritiro a mano / Falesia / Palestra</span>
+                                    <span class="option-sub">Ci accordiamo insieme per la consegna a mano</span>
+                                </span>
+                            </span>
+                            <span class="option-price">Gratis</span>
+                        </label>
 
-                <label class="option-card" onclick="selectOption(this, 'payment')">
-                    <span class="option-left">
-                        <input type="radio" name="pagamento" value="paypal">
-                        <span>
-                            <span class="option-title">PayPal</span>
-                            <span class="option-sub">Paga con il tuo account PayPal</span>
-                        </span>
-                    </span>
-                </label>
+                        <label class="option-card" onclick="selectOption(this, 'shipping')">
+                            <span class="option-left">
+                                <input type="radio" name="spedizione" value="standard" onchange="aggiornaSpedizione()">
+                                <span>
+                                    <span class="option-title">Spedizione Standard tracciata Italia (24/48h)</span>
+                                    <span class="option-sub">Gratuita per ordini pari o superiori a €45,00</span>
+                                </span>
+                            </span>
+                            <span class="option-price"><?= $costo_standard == 0 ? 'Gratis' : '€' . number_format($costo_standard, 2, ',', '.') ?></span>
+                        </label>
 
-                <label class="option-card" onclick="selectOption(this, 'payment')">
-                    <span class="option-left">
-                        <input type="radio" name="pagamento" value="bonifico">
-                        <span>
-                            <span class="option-title">Bonifico Bancario / Contanti alla consegna</span>
-                            <span class="option-sub">Ideale per ritiro a mano o primi ordini</span>
-                        </span>
-                    </span>
-                </label>
+                        <?php if ($subtotale > 0 && $subtotale < $soglia_spedizione_gratis): ?>
+                            <div class="shipping-note">Aggiungi €<?= number_format($soglia_spedizione_gratis - $subtotale, 2, ',', '.') ?> per ottenere la spedizione gratuita!</div>
+                        <?php endif; ?>
 
-                <div style="margin-top:12px;">
-                    <label class="field-label">Note per il laboratorio (opzionale)</label>
-                    <textarea name="note_ordine" rows="2" placeholder="Es. preferenze consegna, dedica regalo..."></textarea>
-                </div>
-            </div>
-
-            <!-- RIEPILOGO TOTALE -->
-            <div class="section-box">
-                <h3 style="margin-top:0; font-size:1.05rem;">Riepilogo ordine</h3>
-                <?php foreach ($cart as $item): ?>
-                    <div class="summary-row">
-                        <span><?= htmlspecialchars($item['nome']) ?></span>
-                        <strong>€<?= number_format($item['prezzo'], 2, ',', '.') ?></strong>
+                        <div id="addressFields" style="display:none; margin-top:14px; padding-top:14px; border-top:1px dashed #ddd;">
+                            <div class="form-grid">
+                                <div class="full">
+                                    <label class="field-label">Indirizzo e numero civico</label>
+                                    <input type="text" name="indirizzo" id="inputIndirizzo" placeholder="Es. Via Roma 12">
+                                </div>
+                                <div>
+                                    <label class="field-label">Città</label>
+                                    <input type="text" name="citta" id="inputCitta" placeholder="Es. Firenze">
+                                </div>
+                                <div>
+                                    <label class="field-label">CAP</label>
+                                    <input type="text" name="cap" id="inputCap" placeholder="Es. 50100">
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                <?php endforeach; ?>
-                <div class="summary-row">
-                    <span>Spedizione</span>
-                    <strong id="shippingCostDisplay">Gratis</strong>
+
+                    <!-- STEP 3: PAGAMENTO -->
+                    <div class="section-box">
+                        <h3 class="section-title">Pagamento</h3>
+
+                        <label class="option-card active" onclick="selectOption(this, 'payment')">
+                            <span class="option-left">
+                                <input type="radio" name="pagamento" value="carta" checked>
+                                <span>
+                                    <span class="option-title">Carta di Credito / Apple Pay / Google Pay</span>
+                                    <span class="option-sub">Pagamento rapido e sicuro (Stripe)</span>
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="option-card" onclick="selectOption(this, 'payment')">
+                            <span class="option-left">
+                                <input type="radio" name="pagamento" value="paypal">
+                                <span>
+                                    <span class="option-title">PayPal</span>
+                                    <span class="option-sub">Paga con il tuo account PayPal</span>
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="option-card" onclick="selectOption(this, 'payment')">
+                            <span class="option-left">
+                                <input type="radio" name="pagamento" value="bonifico">
+                                <span>
+                                    <span class="option-title">Bonifico Bancario / Contanti alla consegna</span>
+                                    <span class="option-sub">Ideale per ritiro a mano o primi ordini</span>
+                                </span>
+                            </span>
+                        </label>
+
+                        <div style="margin-top:12px;">
+                            <label class="field-label">Note per il laboratorio (opzionale)</label>
+                            <textarea name="note_ordine" rows="2" placeholder="Es. preferenze consegna, dedica regalo..."></textarea>
+                        </div>
+                    </div>
                 </div>
-                <div class="summary-total">
-                    <span>Totale Da Pagare:</span>
-                    <span style="color:var(--primary);" id="totalCostDisplay">€<?= number_format($subtotale, 2, ',', '.') ?></span>
+
+                <!-- COLONNA DESTRA: RIEPILOGO FISSO SU DESKTOP -->
+                <div class="checkout-summary-col">
+                    <h3 class="section-title">Riepilogo ordine</h3>
+                    <?php foreach ($cart as $item): ?>
+                        <div class="summary-item">
+                            <div class="summary-item-left">
+                                <img class="summary-item-thumb" src="<?= htmlspecialchars(getProductThumb($item['nome'])) ?>" alt="<?= htmlspecialchars($item['nome']) ?>" loading="lazy" onerror="this.style.visibility='hidden';">
+                                <span class="summary-item-name"><?= htmlspecialchars($item['nome']) ?></span>
+                            </div>
+                            <span style="color:var(--text); font-weight:600; white-space:nowrap;">€<?= number_format($item['prezzo'], 2, ',', '.') ?></span>
+                        </div>
+                    <?php endforeach; ?>
+                    <div class="summary-row" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+                        <span>Spedizione</span>
+                        <span style="color:var(--text);" id="shippingCostDisplay">Gratis</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Totale</span>
+                        <span id="totalCostDisplay">€<?= number_format($subtotale, 2, ',', '.') ?></span>
+                    </div>
+
+                    <button type="submit" class="btn-pay">Conferma ordine</button>
+                    <a href="cart.php" class="back-link">&larr; Torna al carrello</a>
                 </div>
             </div>
 
-            <button type="submit" class="btn-pay">Conferma l'Ordine &rarr;</button>
+            <!-- BARRA FISSA IN BASSO SOLO SU MOBILE -->
+            <div class="mobile-sticky-bar">
+                <div class="mobile-sticky-total">
+                    <small>Totale</small>
+                    <strong id="mobileTotalCostDisplay">€<?= number_format($subtotale, 2, ',', '.') ?></strong>
+                </div>
+                <button type="submit" class="btn-pay">Conferma ordine</button>
+            </div>
         </form>
-
-        <a href="cart.php" class="back-link">&larr; Torna al carrello</a>
     <?php endif; ?>
 </div>
 
@@ -375,6 +446,7 @@ function aggiornaSpedizione() {
     const addressFields = document.getElementById('addressFields');
     const shippingDisplay = document.getElementById('shippingCostDisplay');
     const totalDisplay = document.getElementById('totalCostDisplay');
+    const mobileTotalDisplay = document.getElementById('mobileTotalCostDisplay');
 
     const reqInputs = [
         document.getElementById('inputIndirizzo'),
@@ -393,8 +465,10 @@ function aggiornaSpedizione() {
         reqInputs.forEach(i => { if (i) i.required = false; });
     }
 
+    const totalFormatted = formatEuro(subtotale + shippingCost);
     shippingDisplay.textContent = shippingCost === 0 ? 'Gratis' : formatEuro(shippingCost);
-    totalDisplay.textContent = formatEuro(subtotale + shippingCost);
+    totalDisplay.textContent = totalFormatted;
+    if (mobileTotalDisplay) mobileTotalDisplay.textContent = totalFormatted;
 }
 </script>
 

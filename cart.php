@@ -21,7 +21,7 @@ if ($is_localhost && isset($_GET['action']) && $_GET['action'] === 'add_test') {
     $_SESSION['cart'][] = [
         'id' => time(),
         'nome' => 'Sacchettino Grande (Boulder) — TEST',
-        'prezzo' => 45.00,
+        'prezzo' => 30.00,
         'dettagli' => [
             'top_front' => 'Denim Chiaro Vintage',
             'top_back' => 'Denim Chiaro Vintage',

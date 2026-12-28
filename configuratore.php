@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_carrello'])) {
     $_SESSION['cart'][] = [
         'id' => time(),
         'nome' => 'Chalk Bag Custom Sew 4 Climb',
-        'prezzo' => 45.00,
+        'prezzo' => 30.00,
         'dettagli' => $config_data
     ];
 
@@ -609,7 +609,7 @@ if (isset($pdo)) {
 
 <div class="header">
     <a href="catalogo.php" class="logo">&larr; CATALOGO</a>
-    <span style="font-weight:800; font-size:0.95rem; color:var(--primary);">Sacchettino Grande (Boulder) — 45,00 €</span>
+    <span style="font-weight:800; font-size:0.95rem; color:var(--primary);">Sacchettino Grande (Boulder) — 30,00 €</span>
     <div class="nav-right">
         <?php if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true): ?>
             <a href="admin.php" style="color:var(--primary); font-weight:bold; font-size:0.9rem; text-decoration:none;">&larr; Magazzino Admin</a>
