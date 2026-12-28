@@ -245,7 +245,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+
+    // 4. Elimina recensione
+    if (isset($_POST['azione']) && $_POST['azione'] === 'elimina_recensione' && isset($pdo) && $pdo !== null) {
+        $id_rec = (int)($_POST['id_rec'] ?? 0);
+        if ($id_rec > 0) {
+            try {
+                $stmt = $pdo->prepare("DELETE FROM recensioni WHERE id = ?");
+                $stmt->execute([$id_rec]);
+                $messaggio = "<div class='alert success'>✓ Recensione eliminata definitivamente.</div>";
+            } catch (PDOException $e) {
+                $messaggio = "<div class='alert error'>Errore eliminazione recensione: " . $e->getMessage() . "</div>";
+            }
+        }
+    }
+
+    // 5. Segnala/Nascondi o Ripristina recensione (usata: 1 = visibile, 2 = segnalata/nascosta)
+    if (isset($_POST['azione']) && $_POST['azione'] === 'toggle_segnala_recensione' && isset($pdo) && $pdo !== null) {
+        $id_rec = (int)($_POST['id_rec'] ?? 0);
+        $nuovo_stato = (int)($_POST['nuovo_stato'] ?? 2);
+        if ($id_rec > 0 && in_array($nuovo_stato, [1, 2], true)) {
+            try {
+                $stmt = $pdo->prepare("UPDATE recensioni SET usata = ? WHERE id = ?");
+                $stmt->execute([$nuovo_stato, $id_rec]);
+                $messaggio = $nuovo_stato === 2
+                    ? "<div class='alert success'>⚠ Recensione segnalata e nascosta dal catalogo.</div>"
+                    : "<div class='alert success'>✓ Recensione ripristinata e resa visibile nel catalogo.</div>";
+            } catch (PDOException $e) {
+                $messaggio = "<div class='alert error'>Errore aggiornamento recensione: " . $e->getMessage() . "</div>";
+            }
+        }
+    }
 }
+
+$recensioni_admin = [];
+if (isset($pdo) && $pdo !== null) {
+    try {
+        $recensioni_admin = $pdo->query("SELECT id, prodotto_id, autore, punteggio, testo, usata, data_creazione FROM recensioni WHERE usata IN (1, 2) ORDER BY data_creazione DESC")->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        $recensioni_admin = [];
+    }
+}
+$prodotti_labels = [
+    'sacchetto-piccolo' => 'Sacchettino Piccolo',
+    'sacchetto-grande'  => 'Sacchettino Grande',
+    'portatabacco'      => 'Portatabacco'
+];
 
 $stoffe = [];
 if (isset($pdo) && $pdo !== null) {
@@ -570,89 +615,63 @@ function renderTabellaStoffe($lista) {
         </div>
         <?php renderTabellaStoffe($gruppi['bottoni']); ?>
     </div>
-</div>
 
-<!-- MODALE FOTOCAMERA CON MIRINO DI RIFERIMENTO -->
-<div class="camera-modal" id="cameraModal">
-    <div class="camera-viewport">
-        <video id="cameraVideo" autoplay playsinline></video>
-        <div class="viewfinder-overlay">
-            <div class="viewfinder-box"></div>
+    <div class="card">
+        <div class="section-header" style="border-bottom-color: #2c5e3b; flex-wrap: wrap; gap: 10px;">
+            <h3>⭐ Gestione Recensioni Clienti (<?= count($recensioni_admin) ?>)</h3>
+            <a href="recensione.php" class="btn-camera" style="background:#2c5e3b; text-decoration:none; font-size:0.85rem; padding:8px 14px;">+ Nuova Recensione (Modalità Admin)</a>
         </div>
+        <?php if (empty($recensioni_admin)): ?>
+            <p style="color:#888; margin:15px 0;">Nessuna recensione inviata ancora.</p>
+        <?php else: ?>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Prodotto</th>
+                            <th>Autore</th>
+                            <th>Voto</th>
+                            <th>Testo</th>
+                            <th>Stato</th>
+                            <th>Azioni</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($recensioni_admin as $rec): ?>
+                            <?php $is_flagged = ((int)$rec['usata'] === 2); ?>
+                            <tr style="<?= $is_flagged ? 'opacity:0.65; background:#fff8f8;' : '' ?>">
+                                <td><strong><?= htmlspecialchars($prodotti_labels[$rec['prodotto_id']] ?? $rec['prodotto_id']) ?></strong></td>
+                                <td><?= htmlspecialchars($rec['autore'] ?? '') ?></td>
+                                <td style="white-space:nowrap;"><?= (int)$rec['punteggio'] ?> / 5</td>
+                                <td style="max-width:280px; font-size:0.88rem;"><?= htmlspecialchars($rec['testo'] ?? '') ?></td>
+                                <td>
+                                    <?php if ($is_flagged): ?>
+                                        <span class="badge" style="background:#ffebee; color:#c62828;">Segnalata</span>
+                                    <?php else: ?>
+                                        <span class="badge badge-sacchetto">Visibile</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td style="white-space:nowrap;">
+                                    <form action="admin.php" method="POST" style="display:inline-block; margin-right:6px;">
+                                        <input type="hidden" name="azione" value="toggle_segnala_recensione">
+                                        <input type="hidden" name="id_rec" value="<?= (int)$rec['id'] ?>">
+                                        <input type="hidden" name="nuovo_stato" value="<?= $is_flagged ? 1 : 2 ?>">
+                                        <button type="submit" class="btn-qty" style="width:auto; height:auto; border-radius:6px; padding:6px 10px; font-size:0.8rem; background:<?= $is_flagged ? '#e8f5e9' : '#fff3e0' ?>; color:<?= $is_flagged ? '#2e7d32' : '#e65100' ?>; border-color:transparent;">
+                                            <?= $is_flagged ? 'Ripristina' : 'Segnala' ?>
+                                        </button>
+                                    </form>
+                                    <form action="admin.php" method="POST" style="display:inline-block;" onsubmit="return confirm('Eliminare definitivamente questa recensione?');">
+                                        <input type="hidden" name="azione" value="elimina_recensione">
+                                        <input type="hidden" name="id_rec" value="<?= (int)$rec['id'] ?>">
+                                        <button type="submit" class="btn-delete" style="padding:6px 10px; font-size:0.8rem;">Elimina</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
     </div>
-    <div class="camera-controls">
-        <button type="button" class="btn-close-cam" onclick="chiudiFotocameraMirino()">Annulla</button>
-        <button type="button" class="btn-snap" onclick="scattaDalMirino()">📸 Scatta & Ritaglia</button>
-    </div>
-    <canvas id="cropCanvas" style="display:none;"></canvas>
 </div>
-
-<script>
-let cameraStream = null;
-
-async function apriFotocameraMirino() {
-    const modal = document.getElementById('cameraModal');
-    const video = document.getElementById('cameraVideo');
-
-    try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } },
-            audio: false
-        });
-        video.srcObject = cameraStream;
-        modal.classList.add('active');
-    } catch (err) {
-        alert("Impossibile accedere direttamente alla fotocamera (verifica i permessi del browser o usa il caricamento file standard).");
-    }
-}
-
-function chiudiFotocameraMirino() {
-    const modal = document.getElementById('cameraModal');
-    const video = document.getElementById('cameraVideo');
-    if (cameraStream) {
-        cameraStream.getTracks().forEach(track => track.stop());
-        cameraStream = null;
-    }
-    video.srcObject = null;
-    modal.classList.remove('active');
-}
-
-function scattaDalMirino() {
-    const video = document.getElementById('cameraVideo');
-    const canvas = document.getElementById('cropCanvas');
-    if (!video.videoWidth) return;
-
-    const minSide = Math.min(video.videoWidth, video.videoHeight);
-    const cropSize = Math.floor(minSide * 0.72);
-    const startX = Math.floor((video.videoWidth - cropSize) / 2);
-    const startY = Math.floor((video.videoHeight - cropSize) / 2);
-
-    canvas.width = 900;
-    canvas.height = 900;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(video, startX, startY, cropSize, cropSize, 0, 0, 900, 900);
-
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
-
-    document.getElementById('fotoMirinoBase64').value = dataUrl;
-    document.getElementById('mirinoPreviewImg').src = dataUrl;
-    document.getElementById('mirinoPreviewContainer').style.display = 'flex';
-    document.getElementById('inputFileClassico').value = '';
-
-    chiudiFotocameraMirino();
-}
-
-function annullaScattoMirino() {
-    document.getElementById('fotoMirinoBase64').value = '';
-    document.getElementById('mirinoPreviewContainer').style.display = 'none';
-}
-
-function resetMirinoSeFileScelto() {
-    if (document.getElementById('inputFileClassico').value) {
-        annullaScattoMirino();
-    }
-}
-</script>
-
-</body>
-</html>
+<!-- ... existing code ...
