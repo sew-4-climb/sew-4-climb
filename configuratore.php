@@ -581,13 +581,13 @@ if (isset($pdo)) {
         /* OTTIMIZZAZIONE MOBILE (allineata agli altri configuratori) */
         @media (max-width: 900px) {
             body { height: auto; overflow-y: auto; }
-            .header { padding: 12px 18px; flex-wrap: wrap; gap: 10px; }
+            .header { padding: 12px 18px; flex-wrap: wrap; gap: 10px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .main-container { grid-template-columns: 1fr; height: auto; padding: 12px 12px 96px; }
-            .preview-container { min-height: 440px; padding-top: 72px; }
+            .preview-container { min-height: 440px; padding-top: 72px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.72); }
             .view-controls { top: 14px; left: 14px; right: 14px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
             .btn-view { white-space: nowrap; flex-shrink: 0; }
             .bag-stage { width: 100%; max-width: 310px; height: auto; }
-            .panel { padding: 20px 18px 28px; }
+            .panel { padding: 20px 18px 28px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .panel form {
                 position: fixed;
                 left: 0;
@@ -595,8 +595,8 @@ if (isset($pdo)) {
                 bottom: 0;
                 margin: 0 !important;
                 padding: 12px 16px;
-                background: rgba(255, 255, 255, 0.96);
-                backdrop-filter: blur(12px);
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: none;
                 border-top: 1px solid rgba(0,0,0,0.08);
                 z-index: 900;
                 box-shadow: 0 -6px 20px rgba(0,0,0,0.08);
@@ -919,7 +919,7 @@ function renderFabricGrid() {
         let thumbFoto = item.foto ? (item.foto.startsWith('thumb_') ? item.foto : 'thumb_' + item.foto) : null;
 
         let imgHtml = item.foto 
-            ? `<img src="img/fabrics/${thumbFoto}" loading="lazy" class="fabric-img" alt="${item.nome}" onerror="this.src='img/fabrics/${item.foto}'">`
+            ? `<img src="img/fabrics/${thumbFoto}" loading="lazy" decoding="async" class="fabric-img" alt="${item.nome}" onerror="this.src='img/fabrics/${item.foto}'">`
             : `<div class="fabric-img" style="background:#ccc; display:flex; align-items:center; justify-content:center; font-size:0.7rem;">No foto</div>`;
 
         const badgeClass = availableStock <= 1 ? 'fabric-stock-badge low' : 'fabric-stock-badge';
