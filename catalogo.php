@@ -2,6 +2,27 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+require_once __DIR__ . '/config/db.php';
+
+$recensioni_db = [];
+if (isset($pdo) && $pdo !== null) {
+    try {
+        $stmt = $pdo->query("SELECT prodotto_id, autore, punteggio, testo FROM recensioni WHERE usata = 1 ORDER BY data_creazione DESC");
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $pid = $row['prodotto_id'];
+            if (!isset($recensioni_db[$pid])) {
+                $recensioni_db[$pid] = [];
+            }
+            $recensioni_db[$pid][] = [
+                'author' => $row['autore'],
+                'score'  => (int)$row['punteggio'],
+                'text'   => $row['testo']
+            ];
+        }
+    } catch (Exception $e) {
+        $recensioni_db = [];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="it">
@@ -598,12 +619,8 @@ const products = [
             { label: 'Retro', sub: 'Passanti posteriori e cintura regolabile', bg: 'linear-gradient(135deg, #3c5443, #233328)', img: 'img/catalogo/piccolo-retro.jpg' },
             { label: 'In Azione', sub: 'Pronto per la falesia e la magnesite', bg: 'linear-gradient(135deg, #4b5d50, #2b382f)', img: 'img/catalogo/piccolo-magnesite.jpg' }
         ],
-        rating: 4.9,
-        reviews: [
-            { author: 'Giulia M.', score: 5, text: 'Leggerissimo in falesia e la magnesite non esce mai.' },
-            { author: 'Luca R.', score: 5, text: 'Abbinamento denim e velluto fantastico, cuciture solidissime.' },
-            { author: 'Matteo P.', score: 4, text: 'Comodo e ben rifinito, la taschina zip è utilissima.' }
-        ]
+        rating: 0,
+        reviews: []
     },
     {
         id: 'sacchetto-grande',
@@ -629,11 +646,8 @@ const products = [
             { label: 'Roll-Top', sub: 'Chiusura superiore arrotolabile', bg: 'linear-gradient(135deg, #334155, #1e293b)', img: 'img/catalogo/grande-chiuso.jpg' },
             { label: 'In Azione', sub: 'Capiente e pronto per la magnesite', bg: 'linear-gradient(135deg, #475569, #334155)', img: 'img/catalogo/grande-magnesite.jpg' }
         ],
-        rating: 5.0,
-        reviews: [
-            { author: 'Sara T.', score: 5, text: 'Capientissimo per il boulder, sta in piedi benissimo senza ribaltarsi!' },
-            { author: 'Davide B.', score: 5, text: 'Chiusura roll-top perfetta, zero polvere nello zaino.' }
-        ]
+        rating: 0,
+        reviews: []
     },
     {
         id: 'portatabacco',
@@ -659,11 +673,8 @@ const products = [
             { label: 'Cuciture', sub: 'Fodera interna e bordo ribattuto', bg: 'linear-gradient(135deg, #5c4033, #36241c)', img: 'img/catalogo/portatabacco-cuciture.jpg' },
             { label: 'Stop Motion', sub: '', bg: 'linear-gradient(135deg, #6e472b, #452b18)', img: 'img/stopmotion/frame-01.jpg', isStopMotion: true }
         ],
-        rating: 4.8,
-        reviews: [
-            { author: 'Elena V.', score: 5, text: 'Compatto e super resistente, adoro la tasca zip per i filtri.' },
-            { author: 'Niccolò F.', score: 5, text: 'Bel regalo artigianale, ogni pezzo ha la sua storia.' }
-        ]
+        rating: 0,
+        reviews: []
     },
     {
         id: 'prossimi-modelli',
@@ -1048,6 +1059,15 @@ function closeDetail() {
     document.getElementById('listView').style.display = 'block';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+const dbReviewsByProduct = <?= json_encode($recensioni_db, JSON_UNESCAPED_UNICODE) ?>;
+products.forEach(p => {
+    const list = dbReviewsByProduct[p.id] || [];
+    p.reviews = list;
+    p.rating = list.length
+        ? (list.reduce((sum, r) => sum + Number(r.score || 0), 0) / list.length)
+        : 0;
+});
 
 renderCatalog('all');
 </script>

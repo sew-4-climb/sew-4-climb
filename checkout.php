@@ -23,11 +23,17 @@ $subtotale = 0;
 foreach ($cart as $item) {
     $subtotale += (float)($item['prezzo'] ?? 0);
 }
-$soglia_spedizione_gratis = 45.00;
-$costo_standard = ($subtotale >= $soglia_spedizione_gratis) ? 0.00 : 6.90;
 
-// Incolla qui il tuo Payment Link di Stripe quando sarà pronto
-$stripe_payment_link = '';
+$soglia_spedizione_gratis = 45.00;
+$costo_standard = ($subtotale >= $soglia_spedizione_gratis || $subtotale == 0) ? 0.00 : 6.90;
+
+// I tuoi 3 Payment Link di Stripe (uno per prodotto)
+$stripe_links = [
+    'portatabacco' => 'https://buy.stripe.com/test_3cI28t0sV7sI2E6exDgMw02', // 15,00 €
+    'piccolo'      => 'https://buy.stripe.com/test_eVq00l4JbaEU92uahngMw00', // 20,00 €
+    'grande'       => 'https://buy.stripe.com/test_dRm4gB8ZraEUdiK2OVgMw01', // 30,00 €
+];
+$stripe_payment_link = ''; // Link di riserva (se nel carrello ci sono più prodotti diversi)
 
 function getProductThumb($nome) {
     $n = mb_strtolower($nome);
@@ -38,6 +44,22 @@ function getProductThumb($nome) {
         return 'img/catalogo/piccolo-fronte.jpg';
     }
     return 'img/catalogo/grande-fronte.jpg';
+}
+
+function getStripeRedirectUrl($cart, $stripe_links, $fallback_link) {
+    if (count($cart) === 1) {
+        $n = mb_strtolower($cart[0]['nome'] ?? '');
+        if (str_contains($n, 'portatabacco') && !empty($stripe_links['portatabacco'])) {
+            return $stripe_links['portatabacco'];
+        }
+        if (str_contains($n, 'piccolo') && !empty($stripe_links['piccolo'])) {
+            return $stripe_links['piccolo'];
+        }
+        if (!empty($stripe_links['grande'])) {
+            return $stripe_links['grande'];
+        }
+    }
+    return $fallback_link;
 }
 
 $messaggio = '';
@@ -66,15 +88,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
         }
 
         $label_pagamento_map = [
-            'carta' => 'Carta di Credito / Apple Pay / Google Pay',
-            'paypal' => 'PayPal',
-            'bonifico' => 'Bonifico Bancario / Contanti alla consegna'
+            'carta'  => 'Carta di Credito / Apple Pay / Google Pay'
         ];
-        $label_pagamento = $label_pagamento_map[$pagamento_scelto] ?? 'Bonifico Bancario / Contanti alla consegna';
+        $label_pagamento = $label_pagamento_map[$pagamento_scelto] ?? 'Carta di Credito / Apple Pay / Google Pay';
 
         $totaleOrdine = $subtotale + $costo_spedizione;
 
-        // 1. SCALAMENTO QUANTITÀ DAL DATABASE MYSQL
+        // 1. SCALAMENTO QUANTITÀ DAL DATABASE MYSQL & CREAZIONE TOKEN RECENSIONE
+        $reviewLinks = [];
+        $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http')
+            . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')
+            . rtrim(dirname($_SERVER['PHP_SELF'] ?? ''), '/\\');
+
         if (isset($pdo) && $pdo !== null) {
             foreach ($cart as $item) {
                 if (!empty($item['dettagli'])) {
@@ -88,6 +113,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
                             }
                         }
                     }
+                }
+
+                // Genera token univoco recensione per ogni prodotto (visibile SOLO al laboratorio)
+                $n = mb_strtolower($item['nome'] ?? '');
+                $prodotto_id = str_contains($n, 'portatabacco')
+                    ? 'portatabacco'
+                    : (str_contains($n, 'piccolo') ? 'sacchetto-piccolo' : 'sacchetto-grande');
+                $token = bin2hex(random_bytes(16));
+                try {
+                    $stmtRev = $pdo->prepare("INSERT INTO recensioni (prodotto_id, token, usata) VALUES (?, ?, 0)");
+                    $stmtRev->execute([$prodotto_id, $token]);
+                    $link = $baseUrl . '/recensione.php?token=' . $token;
+                    $reviewLinks[] = [
+                        'nome' => $item['nome'],
+                        'link' => $link,
+                        'qr'   => 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=' . urlencode($link)
+                    ];
+                } catch (Exception $e) {
+                    // Log errore creazione token recensione
                 }
             }
         }
@@ -142,20 +186,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
 
         // 3. INVIO EMAIL CON SMTP GMAIL (saltato su localhost)
         if (!$is_localhost) {
+            // Email pulita al cliente (senza link recensione)
             inviaEmailOrdine($cliente_email, $cliente_nome, $subject, $htmlBody);
+
+            // Email interna al laboratorio con link univoci e QR Code pronti da stampare
+            if (!empty($reviewLinks)) {
+                $qrHtml = '';
+                foreach ($reviewLinks as $rl) {
+                    $qrHtml .= "<div style='background:#f9f9f9; padding:16px; border-radius:10px; margin-bottom:16px; text-align:center;'>";
+                    $qrHtml .= "<h4 style='margin:0 0 8px; color:#2c5e3b;'>" . htmlspecialchars($rl['nome']) . "</h4>";
+                    $qrHtml .= "<img src='" . htmlspecialchars($rl['qr']) . "' alt='QR Code Recensione' width='200' height='200' style='border:1px solid #ddd; background:#fff; padding:8px; border-radius:8px;'><br>";
+                    $qrHtml .= "<p style='font-size:12px; margin:10px 0 6px; word-break:break-all;'><a href='" . htmlspecialchars($rl['link']) . "'>" . htmlspecialchars($rl['link']) . "</a></p>";
+                    $qrHtml .= "<p style='font-size:12px; margin:0;'><a href='" . htmlspecialchars($rl['qr']) . "' download='qr-recensione.png' style='color:#2c5e3b; font-weight:bold;'>Scarica QR Code</a></p>";
+                    $qrHtml .= "</div>";
+                }
+                $labBody = "
+                <div style='font-family: Arial, sans-serif; background:#f4f1ea; padding:30px;'>
+                    <div style='max-width:600px; margin:0 auto; background:white; padding:30px; border-radius:16px;'>
+                        <h2 style='color:#2c5e3b; margin-top:0;'>Link & QR Recensione (Uso Interno Laboratorio)</h2>
+                        <p>Ordine di <strong>" . htmlspecialchars($cliente_nome) . "</strong> (" . htmlspecialchars($cliente_email) . ")</p>
+                        <p style='font-size:13px; color:#555;'>Puoi stampare il QR Code qui sotto e inserirlo nel pacco, oppure inviare il link via email al cliente dopo la consegna.</p>
+                        $qrHtml
+                    </div>
+                </div>";
+                inviaEmailOrdine('sew4climb@gmail.com', 'Laboratorio Sew 4 Climb', 'QR & Link Recensione — Ordine di ' . $cliente_nome, $labBody);
+            }
         }
 
+        // 4. RIEPILOGO, SVUOTAMENTO CARRELLO E REDIRECT A STRIPE
         $riepilogo_finale = [
-            'email' => $cliente_email,
+            'totale'     => $totaleOrdine,
             'spedizione' => $label_spedizione,
-            'pagamento' => $label_pagamento,
-            'totale' => $totaleOrdine
+            'pagamento'  => $label_pagamento,
+            'email'      => $cliente_email,
         ];
 
-        unset($_SESSION['cart']);
+        $redirect_stripe = ($pagamento_scelto === 'carta')
+            ? getStripeRedirectUrl($cart, $stripe_links, $stripe_payment_link)
+            : '';
 
-        if ($pagamento_scelto === 'carta' && !empty($stripe_payment_link)) {
-            header('Location: ' . $stripe_payment_link);
+        unset($_SESSION['cart']);
+        $cart = [];
+
+        if (!empty($redirect_stripe)) {
+            header('Location: ' . $redirect_stripe);
             exit;
         }
 
@@ -203,10 +277,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
         }
         .option-card:last-child { margin-bottom: 0; }
         .option-card:hover { border-color: #b8b2a6; }
-        .option-card.active { border-color: var(--primary); background: #f4f8f5; }
+        .option-card.active { border-color: var(--primary); border-width: 1.5px; background: #f4f8f5; }
         .option-left { display: flex; align-items: center; gap: 12px; }
         .option-left input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; width: 0; height: 0; }
-        .option-card.active { border-color: var(--primary); border-width: 1.5px; background: #f4f8f5; }
         .option-title { font-weight: 600; font-size: 0.93rem; color: var(--text); display: block; }
         .option-sub { font-size: 0.8rem; color: var(--muted); }
         .option-price { font-weight: 700; color: var(--text); font-size: 0.92rem; white-space: nowrap; }
@@ -358,26 +431,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['conferma_ordine'])) {
                                 <span>
                                     <span class="option-title">Carta di Credito / Apple Pay / Google Pay</span>
                                     <span class="option-sub">Pagamento rapido e sicuro (Stripe)</span>
-                                </span>
-                            </span>
-                        </label>
-
-                        <label class="option-card" onclick="selectOption(this, 'payment')">
-                            <span class="option-left">
-                                <input type="radio" name="pagamento" value="paypal">
-                                <span>
-                                    <span class="option-title">PayPal</span>
-                                    <span class="option-sub">Paga con il tuo account PayPal</span>
-                                </span>
-                            </span>
-                        </label>
-
-                        <label class="option-card" onclick="selectOption(this, 'payment')">
-                            <span class="option-left">
-                                <input type="radio" name="pagamento" value="bonifico">
-                                <span>
-                                    <span class="option-title">Bonifico Bancario / Contanti alla consegna</span>
-                                    <span class="option-sub">Ideale per ritiro a mano o primi ordini</span>
                                 </span>
                             </span>
                         </label>
