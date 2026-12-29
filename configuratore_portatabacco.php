@@ -406,7 +406,10 @@ function renderFabricGrid() {
     const grid = document.getElementById('fabricGrid');
     grid.innerHTML = '';
     const filtered = currentCategory === 'sacchetto'
-        ? allStoffe.filter(s => ['sacchetto','superiore','fondo','lati'].includes(s.sezione) || !s.sezione)
+        ? allStoffe.filter(s => [
+            'sacchetto', 'superiore', 'fondo', 'lati',
+            'pannello_frontale', 'pannello_laterale', 'base'
+        ].includes(s.sezione) || !s.sezione)
         : allStoffe.filter(s => s.sezione === currentCategory);
     if (!filtered.length) {
         grid.innerHTML = `<div class="empty-msg">I materiali per questa sezione verranno riforniti a breve.</div>`;

@@ -469,7 +469,10 @@ function renderFabricGrid() {
     const grid = document.getElementById('fabricGrid');
     grid.innerHTML = '';
     const filtered = currentCategory === 'sacchetto'
-        ? allStoffe.filter(s => ['sacchetto','superiore','fondo','lati'].includes(s.sezione) || !s.sezione)
+        ? allStoffe.filter(s => [
+            'sacchetto', 'superiore', 'fondo', 'lati',
+            'pannello_frontale', 'pannello_laterale', 'base'
+        ].includes(s.sezione) || !s.sezione)
         : (currentCategory === 'acc_passanti'
             ? allStoffe.filter(s => s.sezione === 'acc_passanti' || s.sezione === 'accessori' || (s.sezione && s.sezione.startsWith('acc_')))
             : allStoffe.filter(s => s.sezione === currentCategory));

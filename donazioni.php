@@ -3,6 +3,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+require_once __DIR__ . '/config/mail_config.php';
+
 $inviato = false;
 $errore_invio = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) {
@@ -13,24 +15,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) 
     $note = trim($_POST['note'] ?? '');
 
     if ($nome && $email && $tipo_tessuto && $quantita) {
-        $to = 'sew4climb@gmail.com';
+        $foto_url = '';
+        if (isset($_FILES['foto_stoffa']) && $_FILES['foto_stoffa']['error'] === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo($_FILES['foto_stoffa']['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $upload_dir = __DIR__ . '/img/donazioni/';
+                if (!file_exists($upload_dir)) {
+                    mkdir($upload_dir, 0777, true);
+                }
+                $filename = 'donazione_' . time() . '_' . uniqid() . '.' . $ext;
+                if (move_uploaded_file($_FILES['foto_stoffa']['tmp_name'], $upload_dir . $filename)) {
+                    $base_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http')
+                        . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost')
+                        . rtrim(dirname($_SERVER['PHP_SELF'] ?? ''), '/\\');
+                    $foto_url = $base_url . '/img/donazioni/' . $filename;
+                }
+            }
+        }
+
         $subject = 'Nuova proposta donazione stoffa — Sew 4 Climb';
+        $fotoHtml = $foto_url
+            ? "<p style='margin:12px 0;'><strong>Foto allegata:</strong><br><a href='" . htmlspecialchars($foto_url) . "'><img src='" . htmlspecialchars($foto_url) . "' alt='Foto stoffa' style='max-width:320px; border-radius:8px; margin-top:6px; border:1px solid #ddd;'></a></p>"
+            : "<p style='margin:12px 0; color:#777;'><em>Nessuna foto allegata.</em></p>";
 
-        $message = "Hai ricevuto una nuova proposta di donazione dal sito:\n\n";
-        $message .= "Nome: {$nome}\n";
-        $headers = "From: Sew 4 Climb <sew4climb@gmail.com>\r\n";
-        $headers .= "Reply-To: {$email}\r\n";
-        $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
+        $htmlBody = "
+        <div style='font-family: Arial, sans-serif; background:#f4f1ea; padding:24px;'>
+            <div style='max-width:560px; margin:0 auto; background:#fff; padding:24px; border-radius:12px;'>
+                <h2 style='color:#2c5e3b; margin-top:0;'>Nuova proposta donazione stoffa</h2>
+                <p><strong>Nome:</strong> " . htmlspecialchars($nome) . "</p>
+                <p><strong>Email:</strong> " . htmlspecialchars($email) . "</p>
+                <p><strong>Tessuto:</strong> " . htmlspecialchars($tipo_tessuto) . "</p>
+                <p><strong>Quantità:</strong> " . htmlspecialchars($quantita) . "</p>
+                <p><strong>Note:</strong> " . nl2br(htmlspecialchars($note ?: 'Nessuna nota')) . "</p>
+                $fotoHtml
+            </div>
+        </div>";
 
-        $is_localhost = in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1']) || str_starts_with($_SERVER['HTTP_HOST'] ?? '', 'localhost:');
+        $is_localhost = in_array($_SERVER['HTTP_HOST'] ?? '', ['localhost', '127.0.0.1'])
+            || str_starts_with($_SERVER['HTTP_HOST'] ?? '', 'localhost:');
 
         if ($is_localhost) {
-            // In locale mail() non invia email senza SMTP: simuliamo il successo per il test
-            $inviato = true;
-        } elseif (@mail($to, $subject, $message, $headers)) {
             $inviato = true;
         } else {
-            $errore_invio = true;
+            inviaEmailOrdine('sew4climb@gmail.com', 'Laboratorio Sew 4 Climb', $subject, $htmlBody);
+            $inviato = true;
         }
     } else {
         $errore_invio = true;
@@ -183,7 +211,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) 
 
     <div class="form-card">
         <h2 style="margin-top:0; margin-bottom:22px; font-size:1.3rem;">Proponi una donazione di stoffa</h2>
-        <form method="POST" action="donazioni.php">
+        <form method="POST" action="donazioni.php" enctype="multipart/form-data">
             <input type="hidden" name="azione_donazione" value="1">
             <div class="form-grid">
                 <div>
@@ -207,6 +235,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['azione_donazione'])) 
                 <div>
                     <label>Quantità indicativa</label>
                     <input type="text" name="quantita" required placeholder="Es. 2 paia di jeans, 1 coperta...">
+                </div>
+                <div class="full">
+                    <label>Foto del tessuto (opzionale — JPG, PNG o WebP)</label>
+                    <input type="file" name="foto_stoffa" accept="image/jpeg,image/png,image/webp" style="background:#fafafa;">
                 </div>
                 <div class="full">
                     <label>Note / Descrizione (colori, stato, modalità preferita di consegna)</label>

@@ -54,6 +54,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$errore && $recensione_record) {
     if ($autore === '' || $punteggio < 1 || $punteggio > 5 || $testo === '') {
         $errore = 'Compila tutti i campi e seleziona da 1 a 5 moschettoni.';
     } else {
+        $foto_nome = null;
+        if (isset($_FILES['foto_recensione']) && $_FILES['foto_recensione']['error'] === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo($_FILES['foto_recensione']['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $upload_dir = __DIR__ . '/img/recensioni/';
+                if (!file_exists($upload_dir)) {
+                    mkdir($upload_dir, 0777, true);
+                }
+                $filename = 'rev_' . time() . '_' . uniqid() . '.' . $ext;
+                if (move_uploaded_file($_FILES['foto_recensione']['tmp_name'], $upload_dir . $filename)) {
+                    $foto_nome = $filename;
+                }
+            }
+        }
+
         try {
             if ($is_admin && (empty($token) || (int)$recensione_record['usata'] === 1)) {
                 $prodotto_scelto = $_POST['prodotto_id'] ?? $recensione_record['prodotto_id'];
@@ -61,11 +76,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$errore && $recensione_record) {
                     $prodotto_scelto = 'sacchetto-grande';
                 }
                 $new_token = 'admin_' . bin2hex(random_bytes(12));
-                $ins = $pdo->prepare("INSERT INTO recensioni (prodotto_id, autore, punteggio, testo, token, usata, data_creazione) VALUES (?, ?, ?, ?, ?, 1, NOW())");
-                $ins->execute([$prodotto_scelto, $autore, $punteggio, $testo, $new_token]);
+                $ins = $pdo->prepare("INSERT INTO recensioni (prodotto_id, autore, punteggio, testo, foto, token, usata, data_creazione) VALUES (?, ?, ?, ?, ?, ?, 1, NOW())");
+                $ins->execute([$prodotto_scelto, $autore, $punteggio, $testo, $foto_nome, $new_token]);
             } else {
-                $upd = $pdo->prepare("UPDATE recensioni SET autore = ?, punteggio = ?, testo = ?, usata = 1, data_creazione = NOW() WHERE id = ? AND usata = 0");
-                $upd->execute([$autore, $punteggio, $testo, $recensione_record['id']]);
+                $upd = $pdo->prepare("UPDATE recensioni SET autore = ?, punteggio = ?, testo = ?, foto = ?, usata = 1, data_creazione = NOW() WHERE id = ? AND usata = 0");
+                $upd->execute([$autore, $punteggio, $testo, $foto_nome, $recensione_record['id']]);
             }
             $successo = true;
         } catch (Exception $e) {
@@ -234,7 +249,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$errore && $recensione_record) {
             <div class="alert error"><?= htmlspecialchars($errore) ?></div>
         <?php endif; ?>
 
-        <form method="POST" action="recensione.php">
+        <form method="POST" action="recensione.php" enctype="multipart/form-data">
             <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
             <input type="hidden" name="punteggio" id="punteggioInput" value="5">
 
@@ -266,6 +281,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$errore && $recensione_record) {
 
             <label for="testo">La tua recensione</label>
             <textarea id="testo" name="testo" rows="4" placeholder="Qualità delle cuciture, materiali, comodità..." maxlength="500" required><?= htmlspecialchars($_POST['testo'] ?? '') ?></textarea>
+
+            <label for="foto_recensione">Foto del tuo pezzo (opzionale — JPG, PNG o WebP)</label>
+            <input type="file" id="foto_recensione" name="foto_recensione" accept="image/jpeg,image/png,image/webp" style="width:100%; padding:8px; border:1px solid #cfc9bc; background:#faf9f6; margin-bottom:18px; font-size:0.88rem;">
 
             <button type="submit" class="btn-submit">Invia recensione</button>
         </form>

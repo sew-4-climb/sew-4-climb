@@ -887,7 +887,10 @@ function renderFabricGrid() {
     let filtered = [];
 
     if (currentCategory === 'sacchetto') {
-        filtered = allStoffe.filter(s => s.sezione === 'sacchetto' || s.sezione === 'superiore' || s.sezione === 'fondo' || s.sezione === 'lati' || !s.sezione);
+        filtered = allStoffe.filter(s => [
+            'sacchetto', 'superiore', 'fondo', 'lati',
+            'pannello_frontale', 'pannello_laterale', 'base'
+        ].includes(s.sezione) || !s.sezione);
     } else {
         filtered = allStoffe.filter(s => s.sezione === currentCategory);
     }
