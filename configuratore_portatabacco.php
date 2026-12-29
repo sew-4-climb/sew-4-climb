@@ -287,13 +287,13 @@ if (isset($pdo)) {
         <div class="bag-stage">
             <svg viewBox="0 0 340 480" id="svgPouch">
                 <defs>
-                    <pattern id="pat_outer" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#5e4b56"/></pattern>
-                    <pattern id="pat_left_panel" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#2c5e3b"/></pattern>
-                    <pattern id="pat_cartine" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#1a1a1a"/></pattern>
-                    <pattern id="pat_filtri" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#6b7f8e"/></pattern>
-                    <pattern id="pat_zipper" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#111111"/></pattern>
-                    <pattern id="pat_right_flap" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#dfd9cd"/></pattern>
-                    <pattern id="pat_bottone" patternUnits="userSpaceOnUse" width="100" height="100"><rect width="100" height="100" fill="#cfd8dc"/></pattern>
+                    <pattern id="pat_outer" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#5e4b56"/></pattern>
+                    <pattern id="pat_left_panel" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#2c5e3b"/></pattern>
+                    <pattern id="pat_cartine" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#1a1a1a"/></pattern>
+                    <pattern id="pat_filtri" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#6b7f8e"/></pattern>
+                    <pattern id="pat_zipper" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#111111"/></pattern>
+                    <pattern id="pat_right_flap" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#dfd9cd"/></pattern>
+                    <pattern id="pat_bottone" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#cfd8dc"/></pattern>
                 </defs>
 
                 <!-- VISTA CHIUSO (VERTICALE, PANNELLO UNICO CON PIEGA FINALE IN RILIEVO) -->
@@ -384,6 +384,7 @@ const allStoffe = <?= json_encode($stoffe); ?>;
 let currentSelectedPart = 'outer';
 let currentCategory = 'sacchetto';
 let userSelections = {};
+let lastRenderedCategory = null;
 
 function switchView(view) {
     document.getElementById('btnClosed').classList.toggle('active', view === 'closed');
@@ -404,7 +405,6 @@ function getUsedQuantity(name) {
 }
 function renderFabricGrid() {
     const grid = document.getElementById('fabricGrid');
-    grid.innerHTML = '';
     const filtered = currentCategory === 'sacchetto'
         ? allStoffe.filter(s => [
             'sacchetto', 'superiore', 'fondo', 'lati',
@@ -412,9 +412,32 @@ function renderFabricGrid() {
         ].includes(s.sezione) || !s.sezione)
         : allStoffe.filter(s => s.sezione === currentCategory);
     if (!filtered.length) {
+        lastRenderedCategory = currentCategory;
         grid.innerHTML = `<div class="empty-msg">I materiali per questa sezione verranno riforniti a breve.</div>`;
         return;
     }
+
+    // Se siamo già nella stessa categoria, aggiorniamo solo badge e selezione senza ricaricare le immagini
+    if (lastRenderedCategory === currentCategory && grid.querySelector('.fabric-card')) {
+        grid.querySelectorAll('.fabric-card').forEach((card, idx) => {
+            const item = filtered[idx];
+            if (!item) return;
+            const used = getUsedQuantity(item.nome);
+            const sel = userSelections[currentSelectedPart] && userSelections[currentSelectedPart].nome === item.nome;
+            const avail = parseInt(item.quantita) - (sel ? used - 1 : used);
+            card.className = 'fabric-card' + (avail <= 0 ? ' disabled' : '') + (sel ? ' selected' : '');
+            const badge = card.querySelector('.fabric-stock-badge');
+            if (badge) {
+                badge.className = 'fabric-stock-badge' + (avail <= 1 ? ' low' : '');
+                badge.textContent = avail + ' pz';
+            }
+        });
+        return;
+    }
+
+    lastRenderedCategory = currentCategory;
+    grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
     filtered.forEach(item => {
         const used = getUsedQuantity(item.nome);
         const sel = userSelections[currentSelectedPart] && userSelections[currentSelectedPart].nome === item.nome;
@@ -423,16 +446,17 @@ function renderFabricGrid() {
         card.className = 'fabric-card' + (avail <= 0 ? ' disabled' : '') + (sel ? ' selected' : '');
         card.onclick = () => { if (avail > 0) applyFabric(item); };
         const thumb = item.foto ? (item.foto.startsWith('thumb_') ? item.foto : 'thumb_' + item.foto) : null;
-        const img = item.foto ? `<img src="img/fabrics/${thumb}" loading="lazy" decoding="async" class="fabric-img" alt="${item.nome}" onerror="this.src='img/fabrics/${item.foto}'">` : `<div class="fabric-img" style="background:#ccc"></div>`;
+        const img = item.foto ? `<img src="img/fabrics/${thumb}" width="120" height="65" loading="lazy" decoding="async" fetchpriority="low" class="fabric-img" alt="${item.nome}" onerror="this.onerror=null;this.src='img/fabrics/${item.foto}'">` : `<div class="fabric-img" style="background:#ccc"></div>`;
         card.innerHTML = `<div class="fabric-stock-badge ${avail <= 1 ? 'low' : ''}">${avail} pz</div>${img}<div class="fabric-name">${item.nome}</div>`;
-        grid.appendChild(card);
+        frag.appendChild(card);
     });
+    grid.appendChild(frag);
 }
 function applyFabric(item) {
     if (!item.foto) return;
     userSelections[currentSelectedPart] = { id: item.id, nome: item.nome };
     const pat = document.getElementById('pat_' + currentSelectedPart);
-    if (pat) pat.innerHTML = `<image href="img/fabrics/${item.foto}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`;
+    if (pat) pat.innerHTML = `<image href="img/fabrics/${item.foto}" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>`;
     renderFabricGrid();
 }
 function showValidationModal(missingItems) {
