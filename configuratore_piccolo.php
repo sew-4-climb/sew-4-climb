@@ -322,7 +322,7 @@ if (isset($pdo)) {
                         </clipPath>
                         <pattern id="pat_top_front" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
                         <pattern id="pat_bottom_front" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
-                        <pattern id="pat_back_panel_front" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                        <pattern id="pat_back_panel_front" patternUnits="userSpaceOnUse" x="395" y="200" width="240" height="240"><rect width="240" height="240" fill="transparent"/></pattern>
                         <pattern id="pat_brush" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
                     </defs>
 
@@ -573,7 +573,9 @@ function applyFabric(item) {
     targetIds.forEach(pid => {
         const pat = document.getElementById(pid);
         if (pat) {
-            pat.innerHTML = `<image href="img/fabrics/${item.foto}" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>`;
+            const isUserSpace = pat.getAttribute('patternUnits') === 'userSpaceOnUse';
+            const size = isUserSpace ? (parseFloat(pat.getAttribute('width')) || 240) : 1;
+            pat.innerHTML = `<image href="img/fabrics/${item.foto}" x="0" y="0" width="${size}" height="${size}" preserveAspectRatio="xMidYMid slice"/>`;
         }
     });
 
