@@ -959,44 +959,6 @@ function renderFabricGrid() {
     grid.appendChild(frag);
 }
 
-    if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-msg">I materiali per questa sezione verranno riforniti a breve.<br><small style="color:#888;">Riprova prossimamente per scoprire le nuove stoffe disponibili!</small></div>`;
-        return;
-    }
-
-    filtered.forEach(item => {
-        const usedCount = getUsedQuantity(item.nome);
-        const currentPartSelectedFabric = userSelections[currentSelectedPart];
-        
-        const isSelectedForCurrentPart = currentPartSelectedFabric && currentPartSelectedFabric.nome === item.nome;
-        const effectiveUsed = isSelectedForCurrentPart ? usedCount - 1 : usedCount;
-        
-        const availableStock = parseInt(item.quantita) - effectiveUsed;
-
-        const card = document.createElement('div');
-        card.className = 'fabric-card' + (availableStock <= 0 ? ' disabled' : '') + (isSelectedForCurrentPart ? ' selected' : '');
-        card.onclick = function() { 
-            if (availableStock > 0) {
-                applyFabricToSelected(item, this); 
-            } else {
-                showToast('Quantità esaurite per questo materiale!');
-            }
-        };
-
-        let thumbFoto = item.foto ? (item.foto.startsWith('thumb_') ? item.foto : 'thumb_' + item.foto) : null;
-
-        let imgHtml = item.foto 
-            ? `<img src="img/fabrics/${thumbFoto}" loading="lazy" decoding="async" class="fabric-img" alt="${item.nome}" onerror="this.src='img/fabrics/${item.foto}'">`
-            : `<div class="fabric-img" style="background:#ccc; display:flex; align-items:center; justify-content:center; font-size:0.7rem;">No foto</div>`;
-
-        const badgeClass = availableStock <= 1 ? 'fabric-stock-badge low' : 'fabric-stock-badge';
-        const badgeHtml = `<div class="${badgeClass}">${availableStock} pz</div>`;
-
-        card.innerHTML = `${badgeHtml}${imgHtml}<div class="fabric-name">${item.nome}</div>`;
-        grid.appendChild(card);
-    });
-}
-
 function removeSelectedAccessory() {
     const elem = document.getElementById('element_' + currentSelectedPart);
     if (elem) {
