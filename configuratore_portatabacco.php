@@ -1,6 +1,6 @@
 <?php
 ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
+ini_set( 'display_startup_errors', 1);
 error_reporting(E_ALL);
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -67,79 +67,267 @@ if (isset($pdo)) {
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: linear-gradient(135deg, #f4f1ea 0%, #e8e2d5 100%);
-            margin: 0; padding: 0; color: var(--text-dark);
-            height: 100vh; overflow: hidden;
+            margin: 0;
+            padding: 0;
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
         }
         .header {
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px);
-            padding: 15px 35px; border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 15px 35px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            position: relative;
+            z-index: 10;
         }
-        .logo { font-weight: 900; font-size: 1.3rem; letter-spacing: 1.5px; color: var(--text-dark); text-decoration: none; }
-        .nav-right { display: flex; align-items: center; gap: 20px; }
-        .cart-icon { position: relative; text-decoration: none; display: flex; align-items: center; color: var(--text-dark); }
+        .logo {
+            font-weight: 900;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            color: var(--text-dark);
+            text-decoration: none;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .cart-icon {
+            position: relative;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            color: var(--text-dark);
+        }
         .cart-badge {
-            position: absolute; top: -8px; right: -10px; background: #e53935;
-            color: white; border-radius: 50%; padding: 2px 6px; font-size: 0.7rem; font-weight: bold;
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background: #e53935;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
         }
         .main-container {
-            display: grid; grid-template-columns: 1fr 440px;
-            height: calc(100vh - 65px); padding: 20px; gap: 20px;
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            height: calc(100vh - 60px);
+            padding: 20px;
+            gap: 20px;
+            max-width: 1440px;
+            margin: 0 auto;
         }
         .preview-container {
-            position: relative; width: 100%; height: 100%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(8px);
-            border-radius: var(--card-radius); border: 1px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: var(--card-radius);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+            padding: 72px 24px 24px;
         }
-        .view-controls { position: absolute; top: 25px; left: 25px; display: flex; gap: 10px; z-index: 20; }
+        .view-controls {
+            position: absolute;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+        }
         .btn-view {
-            background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(0, 0, 0, 0.08);
-            padding: 10px 16px; border-radius: 30px; font-size: 0.82rem; font-weight: 700;
-            cursor: pointer; transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s ease;
+            color: var(--text-dark);
         }
-        .btn-view.active { background: var(--primary); color: white; border-color: var(--primary); }
-        .bag-stage { width: 340px; max-width: 92%; }
-        .bag-stage svg { width: 100%; height: auto; filter: drop-shadow(0 15px 25px rgba(0,0,0,0.16)); }
-        .interactive-part { cursor: pointer; transition: opacity 0.2s, stroke 0.2s; }
-        .interactive-part:hover { opacity: 0.9; stroke: var(--primary); stroke-width: 3px; }
+        .btn-view:hover {
+            background: #ffffff;
+            transform: translateY(-1px);
+        }
+        .btn-view.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 6px 16px rgba(44, 94, 59, 0.28);
+        }
+        .bag-stage {
+            width: 100%;
+            max-width: 620px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .photo-stage {
+            position: relative;
+            width: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.10);
+            line-height: 0;
+        }
+        .photo-stage .base-photo {
+            width: 100%;
+            height: auto;
+            display: block;
+            user-select: none;
+            -webkit-user-drag: none;
+            transition: opacity 0.35s ease;
+        }
+        .photo-stage.hide-base .base-photo {
+            opacity: 0;
+        }
+        .photo-stage .overlay-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            mix-blend-mode: multiply;
+            pointer-events: auto;
+            transition: opacity 0.25s ease;
+        }
+        .photo-stage.hide-base .overlay-svg {
+            mix-blend-mode: normal;
+        }
+        .photo-stage .overlay-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            mix-blend-mode: multiply;
+            pointer-events: auto;
+        }
+        .interactive-part {
+            cursor: pointer;
+            transition: opacity 0.2s ease, filter 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+            stroke: rgba(44, 94, 59, 0.35);
+            stroke-width: 1.5px;
+            stroke-dasharray: 6, 4;
+        }
+        .interactive-part:hover {
+            opacity: 0.92;
+            filter: brightness(0.96);
+            stroke: var(--primary);
+            stroke-width: 3px;
+            stroke-dasharray: none;
+        }
+        .interactive-part.is-selected {
+            stroke: var(--primary);
+            stroke-width: 3.5px;
+            stroke-dasharray: none;
+        }
+        .interactive-part.has-fabric {
+            filter: url(#fabricDepth);
+            stroke: transparent !important;
+            stroke-width: 0 !important;
+        }
+        .interactive-part.has-fabric:hover,
+        .interactive-part.has-fabric.is-selected {
+            stroke: transparent !important;
+            stroke-width: 0 !important;
+        }
+        #groupClosed .interactive-part.has-fabric {
+            filter: url(#fabricDepthClosed);
+        }
         .panel {
-            background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px);
-            border-radius: var(--card-radius); padding: 30px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: var(--card-radius);
+            padding: 30px;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
-            overflow-y: auto; display: flex; flex-direction: column; justify-content: space-between;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         h2 { font-size: 1.12rem; margin: 0 0 12px 0; font-weight: 800; }
         .active-info {
-            background: rgba(44, 94, 59, 0.1); border: 1px solid rgba(44, 94, 59, 0.25);
-            border-radius: 12px; padding: 14px 18px; font-size: 0.92rem; font-weight: 700;
-            color: var(--primary); margin-bottom: 22px;
+            background: rgba(44, 94, 59, 0.1);
+            border: 1px solid rgba(44, 94, 59, 0.25);
+            border-radius: 12px;
+            padding: 14px 18px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 22px;
         }
         .grid-fabric { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .fabric-card {
-            position: relative; border: 2px solid rgba(0, 0, 0, 0.06); border-radius: 14px;
-            overflow: hidden; cursor: pointer; text-align: center; padding: 6px; background: white;
+            position: relative;
+            border: 2px solid rgba(0, 0, 0, 0.06);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            text-align: center;
+            padding: 6px;
+            background: white;
+            transition: transform 0.2s ease, border-color 0.2s ease;
         }
+        .fabric-card:hover { border-color: var(--primary); transform: translateY(-2px); }
         .fabric-card.selected { border-color: var(--primary); background: rgba(44, 94, 59, 0.08); }
         .fabric-card.disabled { opacity: 0.4; pointer-events: none; filter: grayscale(0.8); }
         .fabric-stock-badge {
-            position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.65);
-            color: white; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 10px;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 10px;
         }
         .fabric-stock-badge.low { background: #e65100; }
         .fabric-img { width: 100%; height: 65px; object-fit: cover; border-radius: 8px; }
         .fabric-name { font-size: 0.74rem; font-weight: 700; margin-top: 6px; line-height: 1.25; color: #333; word-break: break-word; }
         .btn-order {
-            background: var(--primary); color: white; border: none; padding: 18px;
-            border-radius: 35px; font-size: 1.05rem; font-weight: 800; cursor: pointer;
-            width: 100%; margin-top: 20px; box-shadow: 0 8px 20px rgba(44, 94, 59, 0.3);
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 35px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 8px 20px rgba(44, 94, 59, 0.3);
+            transition: background 0.2s ease, transform 0.2s ease;
         }
+        .btn-order:hover { background: var(--primary-dark); transform: translateY(-1px); }
         .empty-msg {
-            color: var(--text-muted); font-size: 0.88rem; grid-column: span 3;
-            padding: 22px; text-align: center; background: rgba(255,255,255,0.6);
-            border-radius: 14px; border: 1px dashed rgba(0,0,0,0.15);
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            grid-column: span 3;
+            padding: 22px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 14px;
+            border: 1px dashed rgba(0, 0, 0, 0.15);
         }
-        /* --- MODALE E TOAST CUSTOM BRANDED --- */
+        /* --- MODALE CUSTOM BRANDED --- */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -210,7 +398,7 @@ if (isset($pdo)) {
             max-height: 180px;
             overflow-y: auto;
             margin-bottom: 22px;
-            border: 1px solid rgba(0,0,0,0.05);
+            border: 1px solid rgba(0, 0, 0, 0.05);
         }
         .modal-list ul {
             margin: 0;
@@ -242,7 +430,7 @@ if (isset($pdo)) {
             .header { padding: 12px 18px; flex-wrap: wrap; gap: 10px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .main-container { grid-template-columns: 1fr; height: auto; padding: 12px 12px 96px; }
             .preview-container { min-height: 420px; padding-top: 72px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.72); }
-            .view-controls { top: 14px; left: 14px; right: 14px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+            .view-controls { top: 14px; left: 14px; right: 14px; transform: none; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
             .btn-view { white-space: nowrap; flex-shrink: 0; }
             .panel { padding: 20px 18px 28px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .panel form {
@@ -254,9 +442,9 @@ if (isset($pdo)) {
                 padding: 12px 16px;
                 background: rgba(255, 255, 255, 0.98);
                 backdrop-filter: none;
-                border-top: 1px solid rgba(0,0,0,0.08);
+                border-top: 1px solid rgba(0, 0, 0, 0.08);
                 z-index: 900;
-                box-shadow: 0 -6px 20px rgba(0,0,0,0.08);
+                box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
             }
             .btn-order { margin-top: 0; padding: 15px; font-size: 1rem; }
         }
@@ -285,73 +473,173 @@ if (isset($pdo)) {
         </div>
 
         <div class="bag-stage">
-            <svg viewBox="0 0 340 480" id="svgPouch">
-                <defs>
-                    <pattern id="pat_outer" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#5e4b56"/></pattern>
-                    <pattern id="pat_left_panel" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#2c5e3b"/></pattern>
-                    <pattern id="pat_cartine" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#1a1a1a"/></pattern>
-                    <pattern id="pat_filtri" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#6b7f8e"/></pattern>
-                    <pattern id="pat_zipper" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#111111"/></pattern>
-                    <pattern id="pat_right_flap" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#dfd9cd"/></pattern>
-                    <pattern id="pat_bottone" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="#cfd8dc"/></pattern>
-                </defs>
+            <!-- VISTA CHIUSO (Foto Reale + Maschere Multiply calibrate sulla foto) -->
+            <div class="photo-stage" id="groupClosed">
+                <img src="img/configuratore/portatabacco-chiuso-base.jpg" alt="Portatabacco Chiuso Base" class="base-photo">
+                <svg viewBox="0 0 1000 750" preserveAspectRatio="none" class="overlay-svg">
+                    <defs>
+                        <filter id="fabricDepthClosed" x="-10%" y="-10%" width="120%" height="124%">
+                            <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.48"/>
+                        </filter>
+                        <filter id="flapHighlight" x="-8%" y="-15%" width="116%" height="130%">
+                            <feGaussianBlur stdDeviation="3.4"/>
+                        </filter>
+                        <filter id="flapShadowSoft" x="-14%" y="-20%" width="128%" height="160%">
+                            <feDropShadow dx="0" dy="11" stdDeviation="8.5" flood-color="#000000" flood-opacity="0.80"/>
+                        </filter>
+                        <filter id="flapShadowTight" x="-10%" y="-12%" width="120%" height="132%">
+                            <feDropShadow dx="0" dy="4" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.85"/>
+                        </filter>
+                        <pattern id="pat_outer" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">
+                            <rect width="1" height="1" fill="transparent"/>
+                        </pattern>
+                    </defs>
+                    <!-- Sagoma precisa: corpo completo + patta anteriore chiusa (esclude il cursore metallico della zip) -->
+                    <path class="interactive-part"
+                          data-part="outer"
+                          d="M 86 138 Q 92 132 108 132 L 788 162 Q 828 166 842 216 L 842 477 Q 838 509 836 525 L 832 534 Q 832 570 830 597 Q 810 612 771 612 L 100 562 Q 52 568 56 511 L 62 438 Q 64 328 70 256 L 76 176 Q 80 146 86 138 Z"
+                          fill="url(#pat_outer)"
+                          onclick="selectPart('outer', 'Copertina Esterna (Chiuso)', 'sacchetto')"/>
+                    <!-- 1. Luce morbida sul bordo superiore della patta (volume dello spessore stoffa) -->
+                    <path id="flapHighlightPath"
+                          d="M 83 149 L 74 423 Q 79 476 131 485 L 306 509 Q 562 520 673 521 L 674 519 L 789 518 Q 836 526 840 477"
+                          fill="none"
+                          stroke="#ffffff"
+                          stroke-opacity="0.72"
+                          stroke-width="5.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          transform="translate(0, -4)"
+                          style="pointer-events:none; mix-blend-mode:screen; filter: url(#flapHighlight);"/>
+                    <!-- 2. Ombra diffusa che proietta la patta sul corpo sottostante -->
+                    <path id="flapShadowSoftPath"
+                          class="flap-crease-3d"
+                          data-part="flap_crease"
+                          d="M 83 149 L 74 423 Q 79 476 131 485 L 306 509 Q 562 520 673 521 L 674 519 L 789 518 Q 836 526 840 477"
+                          fill="none"
+                          stroke="#000000"
+                          stroke-opacity="0.62"
+                          stroke-width="10"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          style="pointer-events:none; filter: url(#flapShadowSoft);"/>
+                    <!-- 3. Ombra di contatto netta lungo la piega -->
+                    <path id="flapShadowTightPath"
+                          d="M 83 149 L 74 423 Q 79 476 131 485 L 306 509 Q 562 520 673 521 L 674 519 L 789 518 Q 836 526 840 477"
+                          fill="none"
+                          stroke="#000000"
+                          stroke-opacity="0.82"
+                          stroke-width="3.2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          style="pointer-events:none; filter: url(#flapShadowTight);"/>
+                </svg>
+            </div>
 
-                <!-- VISTA CHIUSO (VERTICALE, PANNELLO UNICO CON PIEGA FINALE IN RILIEVO) -->
-                <g id="groupClosed">
-                    <!-- Strato inferiore ripiegato (effetto spessore 3 pieghe) -->
-                    <rect x="64" y="138" width="212" height="196" rx="14" fill="#3a2f35" stroke="#222" stroke-width="1.5"/>
-                    <!-- Pannello unico esterno (corpo + piega finale uniti) -->
-                    <rect class="interactive-part" x="60" y="128" width="220" height="200" rx="14" fill="url(#pat_outer)" stroke="#2b1d10" stroke-width="2.2" onclick="selectPart('outer', 'Copertina Esterna (Chiuso)', 'sacchetto')"/>
-                    <!-- Cursore zip che spunta lateralmente -->
-                    <rect x="280" y="250" width="14" height="12" rx="2" fill="#999" stroke="#222" stroke-width="1.2"/>
-                    <!-- Ombra leggera sotto la piega finale per dare profondità -->
-                    <path d="M 61,218 L 279,218 L 279,240 Q 279,254 265,254 L 75,254 Q 61,254 61,240 Z" fill="rgba(0,0,0,0.20)" style="pointer-events:none;"/>
-                    <!-- Piega finale che scende a chiudere sopra il bottone (stessa stoffa, bordo visibile) -->
-                    <path d="M 60,142 Q 60,128 74,128 L 266,128 Q 280,128 280,142 L 280,232 Q 280,248 264,248 L 76,248 Q 60,248 60,232 Z" fill="url(#pat_outer)" stroke="#2b1d10" stroke-width="1.8" style="pointer-events:none;"/>
-                    <!-- Cucitura della patta finale -->
-                    <path d="M 68,238 L 272,238" stroke="rgba(255,255,255,0.5)" stroke-width="1.4" stroke-dasharray="5,4" style="pointer-events:none;"/>
-                    <!-- Bottone a pressione metallico (tratteggiato perché è sotto la piega finale) -->
-                    <circle cx="170" cy="222" r="12" fill="rgba(207,216,220,0.12)" stroke="#ffffff" stroke-width="1.8" stroke-dasharray="3,2.5" opacity="0.65" style="pointer-events:none;"/>
-                    <circle cx="170" cy="222" r="5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="2,2" opacity="0.65" style="pointer-events:none;"/>
-                    <text x="170" y="302" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle" opacity="0.88" style="pointer-events:none;">CHIUSO (3 PIEGHE • ~15 x 8 cm)</text>
-                </g>
+            <!-- VISTA APERTO (Foto Reale + Maschere Multiply calibrate sulla foto) -->
+            <div class="photo-stage" id="groupOpen" style="display:none;">
+                <img src="img/configuratore/portatabacco-aperto-base.jpg" alt="Portatabacco Aperto Base" class="base-photo">
+                <svg viewBox="0 0 1000 750" preserveAspectRatio="none" class="overlay-svg">
+                    <defs>
+                        <filter id="fabricDepth" x="-10%" y="-10%" width="120%" height="122%">
+                            <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.42"/>
+                        </filter>
+                        <filter id="zipPullShadow" x="-20%" y="-20%" width="150%" height="150%">
+                            <feDropShadow dx="1" dy="2.5" stdDeviation="2" flood-color="#000000" flood-opacity="0.55"/>
+                        </filter>
+                        <pattern id="zipTeethRelief" width="10" height="12" patternUnits="userSpaceOnUse">
+                            <rect x="0" y="1" width="4.5" height="4.2" rx="1" fill="rgba(255,255,255,0.34)" stroke="rgba(0,0,0,0.42)" stroke-width="0.6"/>
+                            <rect x="5" y="6.8" width="4.5" height="4.2" rx="1" fill="rgba(255,255,255,0.22)" stroke="rgba(0,0,0,0.48)" stroke-width="0.6"/>
+                        </pattern>
+                        <pattern id="pat_right_flap" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                        <pattern id="pat_filtri" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                        <pattern id="pat_zipper" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                        <pattern id="pat_left_panel" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                        <pattern id="pat_cartine" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                        <pattern id="pat_bottone" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                    </defs>
 
-                <!-- VISTA APERTO (VERTICALE: 3 PIEGHE CAPOVOLTE DALL'ALTO AL BASSO) -->
-                <g id="groupOpen" style="display:none;">
-                    <!-- PANNELLO UNICO: 1ª PIEGA (Scomparto Tabacco) + 2ª PIEGA (Filtri & Zip) -->
-                    <g class="interactive-part" onclick="selectPart('right_flap', 'Pannello Unico (Tabacco &amp; Filtri)', 'sacchetto')">
-                        <rect x="55" y="26" width="230" height="300" rx="12" fill="url(#pat_right_flap)" stroke="#2b1d10" stroke-width="2"/>
-                        <circle class="interactive-part" cx="170" cy="58" r="9" fill="url(#pat_bottone)" stroke="#455a64" stroke-width="1.8" onclick="event.stopPropagation(); selectPart('bottone', 'Accessorio: Bottone a Pressione', 'acc_bottone')"/>
-                        <circle cx="170" cy="58" r="3.5" fill="#78909c" style="pointer-events:none;"/>
+                    <!-- 1ª PIEGA (ALTO): Patta Superiore con Bottone -->
+                    <path class="interactive-part"
+                          data-part="right_flap"
+                          d="M 296 50 Q 302 32 320 32 L 642 32 Q 658 32 662 48 L 677 394 Q 486 388 305 397 Z"
+                          fill="url(#pat_right_flap)"
+                          onclick="selectPart('right_flap', '1ª Piega: Patta Superiore (con Bottone)', 'sacchetto')"/>
+                    <circle class="interactive-part" data-part="bottone" cx="482" cy="56" r="14"
+                            fill="url(#pat_bottone)"
+                            onclick="event.stopPropagation(); selectPart('bottone', 'Accessorio: Bottone a Pressione', 'acc_bottone')"/>
 
-                        <!-- Linea di piega 1 -->
-                        <line x1="48" y1="222" x2="292" y2="222" stroke="#8c6d46" stroke-width="2" stroke-dasharray="6,4" style="pointer-events:none;"/>
+                    <!-- 2ª PIEGA (CENTRO): Tasca Filtri con Cerniera Zip -->
+                    <path class="interactive-part"
+                          data-part="filtri"
+                          d="M 306,396 Q 492,392 678,396 L 684,536 Q 496,542 310,536 Z"
+                          fill="url(#pat_filtri)"
+                          onclick="selectPart('filtri', '2ª Piega: Tasca Filtri (con Zip)', 'sacchetto')"/>
 
-                        <!-- Cerniera Zip orizzontale integrata nel pannello unico -->
-                        <rect x="57" y="286" width="226" height="18" rx="2" fill="url(#pat_zipper)" onclick="event.stopPropagation(); selectPart('zipper', 'Cerniera Zip Orizzontale', 'cerniera')"/>
-                        <line x1="61" y1="295" x2="279" y2="295" stroke="#ccc" stroke-width="2" stroke-dasharray="3,2" style="pointer-events:none;"/>
-                        <rect x="281" y="288" width="18" height="14" rx="2" fill="#90a4ae" stroke="#263238" stroke-width="1.2" onclick="event.stopPropagation(); selectPart('zipper', 'Cerniera Zip Orizzontale', 'cerniera')"/>
+                    <!-- Cerniera Zip orizzontale (nastro, dentini e cursore in tinta con rilievo e ombre) -->
+                    <g class="interactive-part" data-part="zipper"
+                       onclick="event.stopPropagation(); selectPart('zipper', 'Cerniera Zip Orizzontale', 'cerniera')">
+                        <!-- Nastro base della zip -->
+                        <rect x="309" y="441" width="352" height="27" rx="4"
+                              fill="url(#pat_zipper)"
+                              stroke="rgba(0,0,0,0.35)" stroke-width="1"/>
+                        <!-- Cuciture laterali leggere -->
+                        <line x1="314" y1="444.5" x2="656" y2="444.5" stroke="rgba(255,255,255,0.32)" stroke-width="1" stroke-dasharray="4,3"/>
+                        <line x1="314" y1="464.5" x2="656" y2="464.5" stroke="rgba(0,0,0,0.32)" stroke-width="1" stroke-dasharray="4,3"/>
+                        <!-- Canale centrale scuro per dare profondità -->
+                        <rect x="311" y="448.5" width="348" height="12" rx="2" fill="rgba(0,0,0,0.26)"/>
+                        <!-- Dentini in rilievo (stesso colore base + ombre/luci) -->
+                        <rect x="312" y="448.5" width="346" height="12" rx="2" fill="url(#zipTeethRelief)"/>
+                        <!-- Cursore e linguetta in tinta con ombra e bordi luminosi -->
+                        <g style="filter: url(#zipPullShadow);">
+                            <!-- Corpo cursore -->
+                            <rect x="652" y="440" width="24" height="29" rx="5"
+                                  fill="url(#pat_zipper)"
+                                  stroke="rgba(255,255,255,0.48)" stroke-width="1.2"/>
+                            <rect x="652" y="440" width="24" height="29" rx="5"
+                                  fill="rgba(255,255,255,0.10)"
+                                  stroke="rgba(0,0,0,0.45)" stroke-width="0.9"/>
+                            <!-- Ponticello centrale -->
+                            <rect x="660" y="448" width="8" height="13" rx="2"
+                                  fill="rgba(0,0,0,0.28)"
+                                  stroke="rgba(255,255,255,0.35)" stroke-width="0.8"/>
+                            <!-- Linguetta (pull tab) -->
+                            <path d="M 674 446 L 716 449 Q 722 449.5 722 454.5 Q 722 459.5 716 460 L 674 463 Z"
+                                  fill="url(#pat_zipper)"
+                                  stroke="rgba(255,255,255,0.52)" stroke-width="1.2"/>
+                            <path d="M 674 446 L 716 449 Q 722 449.5 722 454.5 Q 722 459.5 716 460 L 674 463 Z"
+                                  fill="rgba(255,255,255,0.12)"
+                                  stroke="rgba(0,0,0,0.42)" stroke-width="0.8"/>
+                            <!-- Foro della linguetta -->
+                            <rect x="698" y="451.5" width="15" height="6" rx="2.5"
+                                  fill="rgba(0,0,0,0.38)"
+                                  stroke="rgba(255,255,255,0.32)" stroke-width="0.7"/>
+                        </g>
                     </g>
 
-                    <!-- Linea di piega 2 -->
-                    <line x1="48" y1="326" x2="292" y2="326" stroke="#8c6d46" stroke-width="2" stroke-dasharray="6,4"/>
+                    <!-- 3ª PIEGA (BASSO): Pannello Cartine (alzata leggermente per chiudere lo spiraglio bianco) -->
+                    <path class="interactive-part"
+                          data-part="left_panel"
+                          d="M 309 533 L 685 532 L 696 710 Q 702 728 684 724 L 324 722 Q 312 720 311 706 Z"
+                          fill="url(#pat_left_panel)"
+                          onclick="selectPart('left_panel', '3ª Piega (Sfondo Cartine)', 'sacchetto')"/>
 
-                    <!-- 3ª PIEGA (BASSO): Pannello Cartine -->
-                    <rect class="interactive-part" x="55" y="326" width="230" height="128" rx="10" fill="url(#pat_left_panel)" stroke="#2b1d10" stroke-width="2" onclick="selectPart('left_panel', '3ª Piega (Sfondo Cartine)', 'sacchetto')"/>
-                    <!-- Taschino Porta Cartine con fessura orizzontale -->
-                    <g class="interactive-part" onclick="selectPart('cartine', 'Taschino Porta Cartine', 'sacchetto')">
-                        <rect x="74" y="356" width="142" height="82" rx="6" fill="url(#pat_cartine)" stroke="#111" stroke-width="1.8"/>
-                        <rect x="96" y="391" width="98" height="12" rx="5" fill="#f4f1ea" stroke="#333" stroke-width="1.2"/>
-                    </g>
-                </g>
-            </svg>
+                    <!-- Taschino Porta Cartine (angoli sinistri dritti, angoli destri smussati e fessura ritagliata tramite evenodd) -->
+                    <path class="interactive-part"
+                          data-part="cartine"
+                          fill-rule="evenodd"
+                          d="M 312 557 L 572 562 Q 584 562 584 574 L 585 702 Q 585 714 573 714 L 316 712 Z M 330 623 Q 330 617 338 617 L 540 623 Q 548 623 548 630 Q 548 636 540 636 L 338 634 Q 330 634 330 623 Z"
+                          fill="url(#pat_cartine)"
+                          onclick="event.stopPropagation(); selectPart('cartine', 'Taschino Porta Cartine', 'sacchetto')"/>
+                </svg>
+            </div>
         </div>
     </div>
 
     <div class="panel">
         <div>
             <h2>Elemento Selezionato:</h2>
-            <div class="active-info" id="activePartLabel">Copertina Esterna</div>
+            <div class="active-info" id="activePartLabel">Copertina Esterna (Chiuso)</div>
             <h2>Scegli Materiale dal Magazzino</h2>
             <div class="grid-fabric" id="fabricGrid"></div>
         </div>
@@ -392,17 +680,23 @@ function switchView(view) {
     document.getElementById('groupClosed').style.display = view === 'closed' ? 'block' : 'none';
     document.getElementById('groupOpen').style.display = view === 'open' ? 'block' : 'none';
     if (view === 'closed') selectPart('outer', 'Copertina Esterna (Chiuso)', 'sacchetto');
-    else selectPart('right_flap', 'Pannello Unico (Tabacco & Filtri)', 'sacchetto');
+    else selectPart('right_flap', '1ª Piega: Patta Superiore (con Bottone)', 'sacchetto');
 }
+
 function selectPart(partId, label, cat) {
     currentSelectedPart = partId;
     currentCategory = cat;
     document.getElementById('activePartLabel').innerText = label;
+    document.querySelectorAll('.interactive-part').forEach(el => {
+        el.classList.toggle('is-selected', el.dataset.part === partId);
+    });
     renderFabricGrid();
 }
+
 function getUsedQuantity(name) {
     return Object.values(userSelections).filter(v => v && v.nome === name).length;
 }
+
 function renderFabricGrid() {
     const grid = document.getElementById('fabricGrid');
     const filtered = currentCategory === 'sacchetto'
@@ -417,7 +711,6 @@ function renderFabricGrid() {
         return;
     }
 
-    // Se siamo già nella stessa categoria, aggiorniamo solo badge e selezione senza ricaricare le immagini
     if (lastRenderedCategory === currentCategory && grid.querySelector('.fabric-card')) {
         grid.querySelectorAll('.fabric-card').forEach((card, idx) => {
             const item = filtered[idx];
@@ -452,13 +745,46 @@ function renderFabricGrid() {
     });
     grid.appendChild(frag);
 }
+
 function applyFabric(item) {
     if (!item.foto) return;
     userSelections[currentSelectedPart] = { id: item.id, nome: item.nome };
     const pat = document.getElementById('pat_' + currentSelectedPart);
     if (pat) pat.innerHTML = `<image href="img/fabrics/${item.foto}" x="0" y="0" width="1" height="1" preserveAspectRatio="xMidYMid slice"/>`;
+    const partEl = document.querySelector(`.interactive-part[data-part="${currentSelectedPart}"]`);
+    if (partEl) partEl.classList.add('has-fabric');
+
+    // Adatta la linea della piega chiusa alla stoffa scelta (niente riga nera piatta)
+    if (currentSelectedPart === 'outer') {
+        const soft = document.getElementById('flapShadowSoftPath');
+        const tight = document.getElementById('flapShadowTightPath');
+        if (soft) {
+            soft.setAttribute('stroke', 'url(#pat_outer)');
+            soft.setAttribute('stroke-opacity', '0.55');
+        }
+        if (tight) {
+            tight.setAttribute('stroke', 'url(#pat_outer)');
+            tight.setAttribute('stroke-opacity', '0.85');
+        }
+    }
+
+    updateBasePhotoVisibility();
     renderFabricGrid();
 }
+
+function updateBasePhotoVisibility() {
+    const groupClosed = document.getElementById('groupClosed');
+    const groupOpen = document.getElementById('groupOpen');
+
+    if (groupClosed) {
+        groupClosed.classList.toggle('hide-base', Boolean(userSelections['outer']));
+    }
+    if (groupOpen) {
+        const allOpenDone = ['right_flap', 'filtri', 'left_panel', 'cartine'].every(p => Boolean(userSelections[p]));
+        groupOpen.classList.toggle('hide-base', allOpenDone);
+    }
+}
+
 function showValidationModal(missingItems) {
     const listElem = document.getElementById('missingItemsList');
     listElem.innerHTML = '';
@@ -471,16 +797,19 @@ function showValidationModal(missingItems) {
 
     document.getElementById('customValidationModal').classList.add('active');
 }
+
 function closeValidationModal() {
     document.getElementById('customValidationModal').classList.remove('active');
 }
+
 function prepareCartData() {
-    const required = ['outer','left_panel','cartine','right_flap'];
+    const required = ['outer','left_panel','cartine','filtri','right_flap'];
     const labels = {
         outer: 'Copertina Esterna (Chiuso)',
         left_panel: '3ª Piega (Sfondo Cartine)',
         cartine: 'Taschino Porta Cartine',
-        right_flap: 'Pannello Unico (Tabacco & Filtri)',
+        filtri: '2ª Piega: Tasca Filtri (con Zip)',
+        right_flap: '1ª Piega: Patta Superiore (con Bottone)',
         bottone: 'Accessorio: Bottone a Pressione'
     };
     const missing = required.filter(p => !userSelections[p]).map(p => labels[p]);
@@ -494,7 +823,78 @@ function prepareCartData() {
     document.getElementById('configJsonInput').value = JSON.stringify(payload);
     return true;
 }
-window.onload = renderFabricGrid;
+
+window.onload = function() {
+    selectPart('outer', 'Copertina Esterna (Chiuso)', 'sacchetto');
+    if (new URLSearchParams(window.location.search).get('calibra') === '1') {
+        initCalibrationTool();
+    }
+};
+
+function initCalibrationTool() {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;background:#1a1a1a;color:#fff;padding:12px 16px;border-radius:12px;font-family:monospace;font-size:12px;z-index:2000;max-height:170px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,0.35);';
+    box.innerHTML = '<div style="margin-bottom:6px;color:#4caf50;font-weight:bold;">MODALITÀ CALIBRAZIONE: trascina i pallini rossi sui bordi della foto e copia i tracciati qui sotto</div><div id="calibOut"></div>';
+    document.body.appendChild(box);
+
+    const out = document.getElementById('calibOut');
+    const paths = document.querySelectorAll('.overlay-svg path.interactive-part, .overlay-svg path.flap-crease-3d');
+
+    function dump() {
+        out.innerHTML = '';
+        paths.forEach(p => {
+            const row = document.createElement('div');
+            row.style.marginBottom = '4px';
+            row.textContent = p.dataset.part + ': d="' + p.getAttribute('d') + '"';
+            out.appendChild(row);
+        });
+    }
+
+    paths.forEach(path => {
+        const svg = path.closest('svg');
+        const tokens = path.getAttribute('d').match(/[A-Za-z]|-?\d+(\.\d+)?/g) || [];
+        let pts = [];
+        for (let i = 0; i < tokens.length; i++) {
+            if (/^-?\d/.test(tokens[i]) && /^-?\d/.test(tokens[i + 1])) {
+                pts.push({ xIdx: i, yIdx: i + 1, x: parseFloat(tokens[i]), y: parseFloat(tokens[i + 1]) });
+                i++;
+            }
+        }
+        pts.forEach(pt => {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('cx', pt.x);
+            c.setAttribute('cy', pt.y);
+            c.setAttribute('r', '7');
+            c.setAttribute('fill', '#e53935');
+            c.setAttribute('stroke', '#ffffff');
+            c.setAttribute('stroke-width', '2');
+            c.style.cursor = 'move';
+            c.addEventListener('pointerdown', e => {
+                e.stopPropagation();
+                c.setPointerCapture(e.pointerId);
+                const onMove = ev => {
+                    const rect = svg.getBoundingClientRect();
+                    const nx = Math.round(((ev.clientX - rect.left) / rect.width) * 1000);
+                    const ny = Math.round(((ev.clientY - rect.top) / rect.height) * 750);
+                    tokens[pt.xIdx] = nx;
+                    tokens[pt.yIdx] = ny;
+                    c.setAttribute('cx', nx);
+                    c.setAttribute('cy', ny);
+                    path.setAttribute('d', tokens.join(' '));
+                    dump();
+                };
+                const onUp = () => {
+                    c.removeEventListener('pointermove', onMove);
+                    c.removeEventListener('pointerup', onUp);
+                };
+                c.addEventListener('pointermove', onMove);
+                c.addEventListener('pointerup', onUp);
+            });
+            svg.appendChild(c);
+        });
+    });
+    dump();
+}
 </script>
 </body>
 </html>
