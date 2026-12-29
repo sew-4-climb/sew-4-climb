@@ -138,11 +138,12 @@ if (isset($pdo)) {
             border-radius: var(--card-radius);
             border: 1px solid rgba(255, 255, 255, 0.65);
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
-            padding: 72px 24px 24px;
+            padding: 68px 16px 16px;
+            overflow: hidden;
         }
         .view-controls {
             position: absolute;
-            top: 22px;
+            top: 18px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
@@ -173,15 +174,19 @@ if (isset($pdo)) {
         }
         .bag-stage {
             width: 100%;
-            max-width: 620px;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
+            min-height: 0;
         }
         .photo-stage {
             position: relative;
             width: 100%;
-            border-radius: 18px;
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 0;
             overflow: hidden;
             background: #ffffff;
             box-shadow: 0 18px 36px rgba(0, 0, 0, 0.10);
@@ -189,7 +194,8 @@ if (isset($pdo)) {
         }
         .photo-stage .base-photo {
             width: 100%;
-            height: auto;
+            height: 100%;
+            object-fit: contain;
             display: block;
             user-select: none;
             -webkit-user-drag: none;
@@ -428,10 +434,12 @@ if (isset($pdo)) {
         @media (max-width: 900px) {
             body { height: auto; overflow-y: auto; }
             .header { padding: 12px 18px; flex-wrap: wrap; gap: 10px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
-            .main-container { grid-template-columns: 1fr; height: auto; padding: 12px 12px 96px; }
-            .preview-container { min-height: 420px; padding-top: 72px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.72); }
-            .view-controls { top: 14px; left: 14px; right: 14px; transform: none; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-            .btn-view { white-space: nowrap; flex-shrink: 0; }
+            .main-container { grid-template-columns: 1fr; height: auto; padding: 10px 10px 96px; gap: 12px; }
+            .preview-container { min-height: auto; height: auto; padding: 62px 8px 12px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.72); }
+            .view-controls { top: 12px; left: 10px; right: 10px; transform: none; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; justify-content: center; }
+            .btn-view { white-space: nowrap; flex-shrink: 0; padding: 8px 14px; font-size: 0.8rem; }
+            .bag-stage { width: 100%; height: auto; }
+            .photo-stage { width: 100%; max-height: 68vh; border-radius: 0; }
             .panel { padding: 20px 18px 28px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .panel form {
                 position: fixed;
@@ -493,6 +501,9 @@ if (isset($pdo)) {
                         <pattern id="pat_outer" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">
                             <rect width="1" height="1" fill="transparent"/>
                         </pattern>
+                        <clipPath id="clip_outer">
+                            <path d="M 86 138 Q 92 132 108 132 L 788 162 Q 828 166 842 216 L 842 477 Q 838 509 836 525 L 832 534 Q 832 570 830 597 Q 810 612 771 612 L 100 562 Q 52 568 56 511 L 62 438 Q 64 328 70 256 L 76 176 Q 80 146 86 138 Z"/>
+                        </clipPath>
                     </defs>
                     <!-- Sagoma precisa: corpo completo + patta anteriore chiusa (esclude il cursore metallico della zip) -->
                     <path class="interactive-part"
@@ -533,6 +544,14 @@ if (isset($pdo)) {
                           stroke-linecap="round"
                           stroke-linejoin="round"
                           style="pointer-events:none; filter: url(#flapShadowTight);"/>
+
+                    <!-- Maschera di ombre reali (pieghe, cuciture e grana della tela) applicata sopra il render finale -->
+                    <image id="shadowMaskClosed"
+                           href="img/configuratore/portatabacco-chiuso-base.jpg"
+                           x="0" y="0" width="1000" height="750"
+                           preserveAspectRatio="none"
+                           clip-path="url(#clip_outer)"
+                           style="pointer-events:none; mix-blend-mode:multiply; filter:grayscale(100%) contrast(1.18) brightness(1.06); opacity:0; transition:opacity 0.35s ease;"/>
                 </svg>
             </div>
 
@@ -631,6 +650,13 @@ if (isset($pdo)) {
                           d="M 312 557 L 572 562 Q 584 562 584 574 L 585 702 Q 585 714 573 714 L 316 712 Z M 330 623 Q 330 617 338 617 L 540 623 Q 548 623 548 630 Q 548 636 540 636 L 338 634 Q 330 634 330 623 Z"
                           fill="url(#pat_cartine)"
                           onclick="event.stopPropagation(); selectPart('cartine', 'Taschino Porta Cartine', 'sacchetto')"/>
+
+                    <!-- Maschera di ombre reali (pieghe, cuciture, zip e tasche) applicata sopra il render finale -->
+                    <image id="shadowMaskOpen"
+                           href="img/configuratore/portatabacco-aperto-base.jpg"
+                           x="0" y="0" width="1000" height="750"
+                           preserveAspectRatio="none"
+                           style="pointer-events:none; mix-blend-mode:multiply; filter:grayscale(100%) contrast(1.18) brightness(1.06); opacity:0; transition:opacity 0.35s ease;"/>
                 </svg>
             </div>
         </div>
@@ -775,13 +801,18 @@ function applyFabric(item) {
 function updateBasePhotoVisibility() {
     const groupClosed = document.getElementById('groupClosed');
     const groupOpen = document.getElementById('groupOpen');
+    const shadowClosed = document.getElementById('shadowMaskClosed');
+    const shadowOpen = document.getElementById('shadowMaskOpen');
 
     if (groupClosed) {
-        groupClosed.classList.toggle('hide-base', Boolean(userSelections['outer']));
+        const closedDone = Boolean(userSelections['outer']);
+        groupClosed.classList.toggle('hide-base', closedDone);
+        if (shadowClosed) shadowClosed.style.opacity = closedDone ? '0.62' : '0';
     }
     if (groupOpen) {
         const allOpenDone = ['right_flap', 'filtri', 'left_panel', 'cartine'].every(p => Boolean(userSelections[p]));
         groupOpen.classList.toggle('hide-base', allOpenDone);
+        if (shadowOpen) shadowOpen.style.opacity = allOpenDone ? '0.62' : '0';
     }
 }
 

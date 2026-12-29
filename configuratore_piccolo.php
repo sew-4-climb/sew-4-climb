@@ -97,10 +97,11 @@ if (isset($pdo)) {
             -webkit-backdrop-filter: blur(8px);
             border-radius: var(--card-radius); border: 1px solid rgba(255, 255, 255, 0.65);
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
-            padding: 72px 24px 24px;
+            padding: 68px 16px 16px;
+            overflow: hidden;
         }
         .view-controls {
-            position: absolute; top: 22px; left: 50%; transform: translateX(-50%);
+            position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
             display: flex; gap: 10px; z-index: 20;
         }
         .btn-view {
@@ -115,16 +116,22 @@ if (isset($pdo)) {
             box-shadow: 0 6px 16px rgba(44, 94, 59, 0.28);
         }
         .bag-stage {
-            width: 100%; max-width: 520px;
+            width: 100%; height: 100%;
             display: flex; align-items: center; justify-content: center;
+            min-height: 0;
         }
         .photo-stage {
-            position: relative; width: 100%; border-radius: 18px; overflow: hidden;
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 0; overflow: hidden;
             background: #ffffff; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.10);
             line-height: 0;
         }
         .photo-stage .base-photo {
-            width: 100%; height: auto; display: block;
+            width: 100%; height: 100%; object-fit: contain; display: block;
             user-select: none; -webkit-user-drag: none;
             transition: opacity 0.35s ease;
         }
@@ -261,10 +268,12 @@ if (isset($pdo)) {
         @media (max-width: 900px) {
             body { height: auto; overflow-y: auto; }
             .header { padding: 12px 18px; flex-wrap: wrap; gap: 10px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
-            .main-container { grid-template-columns: 1fr; height: auto; padding: 12px 12px 96px; }
-            .preview-container { min-height: 440px; padding-top: 72px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.72); }
-            .view-controls { top: 14px; left: 14px; right: 14px; transform: none; z-index: 20; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-            .btn-view { white-space: nowrap; flex-shrink: 0; }
+            .main-container { grid-template-columns: 1fr; height: auto; padding: 10px 10px 96px; gap: 12px; }
+            .preview-container { min-height: auto; height: auto; padding: 62px 8px 12px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.72); }
+            .view-controls { top: 12px; left: 10px; right: 10px; transform: none; z-index: 20; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; justify-content: center; }
+            .btn-view { white-space: nowrap; flex-shrink: 0; padding: 8px 14px; font-size: 0.8rem; }
+            .bag-stage { width: 100%; height: auto; }
+            .photo-stage { width: 100%; max-height: 68vh; border-radius: 0; }
             .panel { padding: 20px 18px 28px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .panel form {
                 position: fixed; left: 0; right: 0; bottom: 0; margin: 0 !important;
@@ -373,6 +382,13 @@ if (isset($pdo)) {
                           stroke-linecap="round"
                           fill="url(#pat_bottom_front)"
                           onclick="selectPart('bottom_front', 'Corpo Inferiore (Fronte)', 'sacchetto')"/>
+
+                    <!-- Maschera di ombre reali (pieghe, cuciture, profondità) applicata sopra il render finale -->
+                    <image id="shadowMaskFront"
+                           href="img/configuratore/piccolo-fronte-base.jpg"
+                           x="0" y="0" width="1000" height="750"
+                           preserveAspectRatio="none"
+                           style="pointer-events:none; mix-blend-mode:multiply; filter:grayscale(100%) contrast(1.18) brightness(1.06); opacity:0; transition:opacity 0.35s ease;"/>
                 </svg>
             </div>
 
@@ -427,6 +443,13 @@ if (isset($pdo)) {
                               fill="url(#pat_passanti)"
                               onclick="event.stopPropagation(); selectPart('passanti', 'Accessorio: Passanti per Laccio / Cintura', 'acc_passanti')"/>
                     </g>
+
+                    <!-- Maschera di ombre reali (pieghe, cuciture, passanti e laccio nero) applicata sopra il render finale -->
+                    <image id="shadowMaskBack"
+                           href="img/configuratore/piccolo-retro-base.jpg"
+                           x="0" y="0" width="1000" height="750"
+                           preserveAspectRatio="none"
+                           style="pointer-events:none; mix-blend-mode:multiply; filter:grayscale(100%) contrast(1.18) brightness(1.06); opacity:0; transition:opacity 0.35s ease;"/>
                 </svg>
             </div>
         </div>
@@ -595,6 +618,14 @@ function updateBasePhotoVisibility() {
     const groupBack = document.getElementById('groupBack');
     if (groupFront) groupFront.classList.remove('hide-base');
     if (groupBack) groupBack.classList.remove('hide-base');
+
+    // Attiva la maschera di ombre reali sopra il render una volta scelte le stoffe
+    const frontDone = Boolean(userSelections['top_front'] && userSelections['bottom_front']);
+    const backDone = Boolean(userSelections['back_panel']);
+    const shadowFront = document.getElementById('shadowMaskFront');
+    const shadowBack = document.getElementById('shadowMaskBack');
+    if (shadowFront) shadowFront.style.opacity = frontDone ? '0.62' : '0';
+    if (shadowBack) shadowBack.style.opacity = backDone ? '0.62' : '0';
 }
 
 function removeSelectedAccessory() {
