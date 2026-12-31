@@ -122,7 +122,8 @@ if (isset($pdo)) {
         }
         .photo-stage {
             position: relative;
-            width: 100%;
+            width: auto;
+            height: 100%;
             max-width: 100%;
             max-height: 100%;
             aspect-ratio: 4 / 3;
@@ -131,7 +132,7 @@ if (isset($pdo)) {
             line-height: 0;
         }
         .photo-stage .base-photo {
-            width: 100%; height: 100%; object-fit: contain; display: block;
+            width: 100%; height: 100%; object-fit: fill; display: block;
             user-select: none; -webkit-user-drag: none;
             transition: opacity 0.35s ease;
         }
@@ -273,7 +274,7 @@ if (isset($pdo)) {
             .view-controls { top: 12px; left: 10px; right: 10px; transform: none; z-index: 20; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; justify-content: center; }
             .btn-view { white-space: nowrap; flex-shrink: 0; padding: 8px 14px; font-size: 0.8rem; }
             .bag-stage { width: 100%; height: auto; }
-            .photo-stage { width: 100%; max-height: 68vh; border-radius: 0; }
+            .photo-stage { width: 100%; height: auto; max-height: 68vh; border-radius: 0; }
             .panel { padding: 20px 18px 28px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .panel form {
                 position: fixed; left: 0; right: 0; bottom: 0; margin: 0 !important;

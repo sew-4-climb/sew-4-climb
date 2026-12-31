@@ -1,6 +1,6 @@
 <?php
 ini_set('display_errors', 1);
-ini_set( 'display_startup_errors', 1);
+ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -182,7 +182,8 @@ if (isset($pdo)) {
         }
         .photo-stage {
             position: relative;
-            width: 100%;
+            width: auto;
+            height: 100%;
             max-width: 100%;
             max-height: 100%;
             aspect-ratio: 4 / 3;
@@ -195,7 +196,7 @@ if (isset($pdo)) {
         .photo-stage .base-photo {
             width: 100%;
             height: 100%;
-            object-fit: contain;
+            object-fit: fill;
             display: block;
             user-select: none;
             -webkit-user-drag: none;
@@ -212,17 +213,6 @@ if (isset($pdo)) {
             mix-blend-mode: multiply;
             pointer-events: auto;
             transition: opacity 0.25s ease;
-        }
-        .photo-stage.hide-base .overlay-svg {
-            mix-blend-mode: normal;
-        }
-        .photo-stage .overlay-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            mix-blend-mode: multiply;
-            pointer-events: auto;
         }
         .interactive-part {
             cursor: pointer;
@@ -439,7 +429,7 @@ if (isset($pdo)) {
             .view-controls { top: 12px; left: 10px; right: 10px; transform: none; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; justify-content: center; }
             .btn-view { white-space: nowrap; flex-shrink: 0; padding: 8px 14px; font-size: 0.8rem; }
             .bag-stage { width: 100%; height: auto; }
-            .photo-stage { width: 100%; max-height: 68vh; border-radius: 0; }
+            .photo-stage { width: 100%; height: auto; max-height: 68vh; border-radius: 0; }
             .panel { padding: 20px 18px 28px; backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255, 255, 255, 0.96); }
             .panel form {
                 position: fixed;
@@ -489,68 +479,22 @@ if (isset($pdo)) {
                         <filter id="fabricDepthClosed" x="-10%" y="-10%" width="120%" height="124%">
                             <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.48"/>
                         </filter>
-                        <filter id="flapHighlight" x="-8%" y="-15%" width="116%" height="130%">
-                            <feGaussianBlur stdDeviation="3.4"/>
-                        </filter>
-                        <filter id="flapShadowSoft" x="-14%" y="-20%" width="128%" height="160%">
-                            <feDropShadow dx="0" dy="11" stdDeviation="8.5" flood-color="#000000" flood-opacity="0.80"/>
-                        </filter>
-                        <filter id="flapShadowTight" x="-10%" y="-12%" width="120%" height="132%">
-                            <feDropShadow dx="0" dy="4" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.85"/>
-                        </filter>
                         <pattern id="pat_outer" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">
                             <rect width="1" height="1" fill="transparent"/>
                         </pattern>
-                        <clipPath id="clip_outer">
-                            <path d="M 86 138 Q 92 132 108 132 L 788 162 Q 828 166 842 216 L 842 477 Q 838 509 836 525 L 832 534 Q 832 570 830 597 Q 810 612 771 612 L 100 562 Q 52 568 56 511 L 62 438 Q 64 328 70 256 L 76 176 Q 80 146 86 138 Z"/>
-                        </clipPath>
                     </defs>
                     <!-- Sagoma precisa: corpo completo + patta anteriore chiusa (esclude il cursore metallico della zip) -->
                     <path class="interactive-part"
                           data-part="outer"
-                          d="M 86 138 Q 92 132 108 132 L 788 162 Q 828 166 842 216 L 842 477 Q 838 509 836 525 L 832 534 Q 832 570 830 597 Q 810 612 771 612 L 100 562 Q 52 568 56 511 L 62 438 Q 64 328 70 256 L 76 176 Q 80 146 86 138 Z"
+                          d="M 86 138 L 94 132 L 105 134 L 115 135 L 126 138 L 132 140 L 161 142 L 233 145 L 301 147 L 321 148 L 359 150 L 391 150 L 417 151 L 446 153 L 476 153 L 507 151 L 539 154 L 566 155 L 605 157 L 638 157 L 662 158 L 692 160 L 725 161 L 762 160 L 792 161 L 807 163 L 815 169 L 825 174 L 833 181 L 839 189 L 841 201 L 845 218 L 848 229 L 849 236 L 851 248 L 855 256 L 859 268 L 861 278 L 863 292 L 864 303 L 865 313 L 865 325 L 868 336 L 869 349 L 869 361 L 871 370 L 873 380 L 873 394 L 874 406 L 877 420 L 880 431 L 880 444 L 881 457 L 883 475 L 883 485 L 881 504 L 872 511 L 859 518 L 845 516 L 825 517 L 801 516 L 770 515 L 742 511 L 710 509 L 675 509 L 642 508 L 614 509 L 592 509 L 564 509 L 532 509 L 499 505 L 466 504 L 432 502 L 395 500 L 355 497 L 313 494 L 281 496 L 254 496 L 223 491 L 191 488 L 155 485 L 123 482 L 98 473 L 85 461 L 77 443 L 72 424 L 73 392 L 79 382 L 88 367 L 88 340 L 87 315 L 86 295 L 83 274 L 76 266 L 70 286 L 67 308 L 66 323 L 65 339 L 68 355 L 70 373 L 68 385 L 67 402 L 67 417 L 66 434 L 66 458 L 62 493 L 62 517 L 62 531 L 62 550 L 65 557 L 76 560 L 103 564 L 217 572 L 363 579 L 398 585 L 428 585 L 455 586 L 521 590 L 561 590 L 591 596 L 623 597 L 657 601 L 704 604 L 738 606 L 766 608 L 791 613 L 807 613 L 820 608 L 827 599 L 832 588 L 836 569 L 834 551 L 829 533 L 827 528 L 829 519 L 727 510 L 677 508 L 648 508 L 623 508 L 579 508 L 543 508 L 530 508 L 502 504 L 479 506 L 448 503 L 411 501 L 364 497 L 329 494 L 305 494 L 280 497 L 250 496 L 218 492 L 191 488 L 161 487 L 138 485 L 113 479 L 102 471 L 89 462 L 80 451 L 75 433 L 70 419 L 71 397 L 75 387 L 82 378 L 89 365 L 88 344 L 84 278 L 79 269 L 79 263 Z"
                           fill="url(#pat_outer)"
                           onclick="selectPart('outer', 'Copertina Esterna (Chiuso)', 'sacchetto')"/>
-                    <!-- 1. Luce morbida sul bordo superiore della patta (volume dello spessore stoffa) -->
-                    <path id="flapHighlightPath"
-                          d="M 83 149 L 74 423 Q 79 476 131 485 L 306 509 Q 562 520 673 521 L 674 519 L 789 518 Q 836 526 840 477"
-                          fill="none"
-                          stroke="#ffffff"
-                          stroke-opacity="0.72"
-                          stroke-width="5.5"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          transform="translate(0, -4)"
-                          style="pointer-events:none; mix-blend-mode:screen; filter: url(#flapHighlight);"/>
-                    <!-- 2. Ombra diffusa che proietta la patta sul corpo sottostante -->
-                    <path id="flapShadowSoftPath"
-                          class="flap-crease-3d"
-                          data-part="flap_crease"
-                          d="M 83 149 L 74 423 Q 79 476 131 485 L 306 509 Q 562 520 673 521 L 674 519 L 789 518 Q 836 526 840 477"
-                          fill="none"
-                          stroke="#000000"
-                          stroke-opacity="0.62"
-                          stroke-width="10"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          style="pointer-events:none; filter: url(#flapShadowSoft);"/>
-                    <!-- 3. Ombra di contatto netta lungo la piega -->
-                    <path id="flapShadowTightPath"
-                          d="M 83 149 L 74 423 Q 79 476 131 485 L 306 509 Q 562 520 673 521 L 674 519 L 789 518 Q 836 526 840 477"
-                          fill="none"
-                          stroke="#000000"
-                          stroke-opacity="0.82"
-                          stroke-width="3.2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          style="pointer-events:none; filter: url(#flapShadowTight);"/>
 
-                    <!-- Maschera di ombre reali (pieghe, cuciture e grana della tela) applicata sopra il render finale -->
+                    <!-- Maschera di ombre reali presa direttamente dalla foto originale (senza clip sulle sagome) -->
                     <image id="shadowMaskClosed"
                            href="img/configuratore/portatabacco-chiuso-base.jpg"
                            x="0" y="0" width="1000" height="750"
                            preserveAspectRatio="none"
-                           clip-path="url(#clip_outer)"
                            style="pointer-events:none; mix-blend-mode:multiply; filter:grayscale(100%) contrast(1.18) brightness(1.06); opacity:0; transition:opacity 0.35s ease;"/>
                 </svg>
             </div>
@@ -560,98 +504,57 @@ if (isset($pdo)) {
                 <img src="img/configuratore/portatabacco-aperto-base.jpg" alt="Portatabacco Aperto Base" class="base-photo">
                 <svg viewBox="0 0 1000 750" preserveAspectRatio="none" class="overlay-svg">
                     <defs>
-                        <filter id="fabricDepth" x="-10%" y="-10%" width="120%" height="122%">
-                            <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.42"/>
+                        <filter id="fabricDepth" x="-10%" y="-10%" width="120%" height="124%">
+                            <feDropShadow dx="0" dy="7" stdDeviation="5.5" flood-color="#000000" flood-opacity="0.42"/>
                         </filter>
-                        <filter id="zipPullShadow" x="-20%" y="-20%" width="150%" height="150%">
-                            <feDropShadow dx="1" dy="2.5" stdDeviation="2" flood-color="#000000" flood-opacity="0.55"/>
-                        </filter>
-                        <pattern id="zipTeethRelief" width="10" height="12" patternUnits="userSpaceOnUse">
-                            <rect x="0" y="1" width="4.5" height="4.2" rx="1" fill="rgba(255,255,255,0.34)" stroke="rgba(0,0,0,0.42)" stroke-width="0.6"/>
-                            <rect x="5" y="6.8" width="4.5" height="4.2" rx="1" fill="rgba(255,255,255,0.22)" stroke="rgba(0,0,0,0.48)" stroke-width="0.6"/>
+                        <pattern id="pat_right_flap" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">
+                            <rect width="1" height="1" fill="transparent"/>
                         </pattern>
-                        <pattern id="pat_right_flap" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
-                        <pattern id="pat_filtri" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
-                        <pattern id="pat_zipper" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
-                        <pattern id="pat_left_panel" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
-                        <pattern id="pat_cartine" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
-                        <pattern id="pat_bottone" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1"><rect width="1" height="1" fill="transparent"/></pattern>
+                        <pattern id="pat_filtri" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">
+                            <rect width="1" height="1" fill="transparent"/>
+                        </pattern>
+                        <pattern id="pat_left_panel" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">
+                            <rect width="1" height="1" fill="transparent"/>
+                        </pattern>
+                        <pattern id="pat_cartine" patternUnits="objectBoundingBox" patternContentUnits="objectBoundingBox" width="1" height="1">
+                            <rect width="1" height="1" fill="transparent"/>
+                        </pattern>
                     </defs>
 
-                    <!-- 1ª PIEGA (ALTO): Patta Superiore con Bottone -->
+                    <!-- 1ª Piega: Patta Superiore (con Bottone) -->
                     <path class="interactive-part"
                           data-part="right_flap"
-                          d="M 296 50 Q 302 32 320 32 L 642 32 Q 658 32 662 48 L 677 394 Q 486 388 305 397 Z"
+                          d="M 302 57 L 307 49 L 320 46 L 332 43 L 348 43 L 364 41 L 384 40 L 400 39 L 414 39 L 428 38 L 440 38 L 450 38 L 456 38 L 465 38 L 476 38 L 487 37 L 494 37 L 503 38 L 509 39 L 514 39 L 519 39 L 525 37 L 542 36 L 555 34 L 571 34 L 583 33 L 597 32 L 610 31 L 620 30 L 628 30 L 635 28 L 640 28 L 647 29 L 652 31 L 657 36 L 660 44 L 661 53 L 662 64 L 662 74 L 662 86 L 662 95 L 662 106 L 663 116 L 662 125 L 662 136 L 661 140 L 660 151 L 660 160 L 660 170 L 660 182 L 662 195 L 662 203 L 663 213 L 664 221 L 666 231 L 667 240 L 667 250 L 670 266 L 671 277 L 671 286 L 672 292 L 672 299 L 672 307 L 673 316 L 673 326 L 674 337 L 674 342 L 674 355 L 675 363 L 674 373 L 674 384 L 677 393 L 667 394 L 649 395 L 634 395 L 605 394 L 584 394 L 565 394 L 541 394 L 519 394 L 501 394 L 478 394 L 455 394 L 434 394 L 409 395 L 384 397 L 366 399 L 348 400 L 328 401 L 316 400 L 306 400 L 302 390 L 300 376 L 299 361 L 298 350 L 300 334 L 297 315 L 296 298 L 297 281 L 295 241 L 297 202 L 296 158 L 296 134 L 297 104 L 297 82 L 295 73 L 295 63 L 300 55 L 304 52 Z"
+                          stroke-linejoin="round"
                           fill="url(#pat_right_flap)"
                           onclick="selectPart('right_flap', '1ª Piega: Patta Superiore (con Bottone)', 'sacchetto')"/>
-                    <circle class="interactive-part" data-part="bottone" cx="482" cy="56" r="14"
-                            fill="url(#pat_bottone)"
-                            onclick="event.stopPropagation(); selectPart('bottone', 'Accessorio: Bottone a Pressione', 'acc_bottone')"/>
 
-                    <!-- 2ª PIEGA (CENTRO): Tasca Filtri con Cerniera Zip -->
+                    <!-- 2ª Piega: Tasca Filtri (con Zip) -->
                     <path class="interactive-part"
                           data-part="filtri"
-                          d="M 306,396 Q 492,392 678,396 L 684,536 Q 496,542 310,536 Z"
+                          d="M 313 523 L 312 523 L 337 526 L 348 528 L 361 529 L 377 529 L 391 530 L 417 534 L 437 536 L 467 539 L 497 540 L 519 541 L 533 543 L 547 546 L 557 548 L 570 548 L 584 548 L 592 544 L 599 543 L 608 544 L 626 543 L 647 544 L 661 543 L 678 542 L 693 540 L 690 522 L 688 509 L 685 497 L 685 486 L 683 476 L 683 472 L 646 470 L 614 472 L 587 472 L 555 473 L 524 474 L 479 473 L 438 473 L 394 473 L 358 474 L 326 475 L 311 473 L 308 464 L 308 448 L 308 443 L 307 441 L 308 426 L 307 405 L 307 402 L 354 401 L 370 400 L 387 399 L 402 395 L 423 394 L 443 394 L 458 394 L 478 394 L 497 394 L 513 394 L 529 393 L 543 395 L 565 394 L 587 394 L 606 394 L 628 395 L 648 395 L 662 394 L 675 393 L 681 393 L 682 400 L 682 411 L 683 423 L 682 433 L 651 438 L 630 438 L 602 440 L 570 441 L 544 441 L 512 441 L 480 441 L 443 441 L 414 440 L 382 442 L 359 444 L 339 445 L 321 446 L 309 445 Z"
+                          stroke-linejoin="round"
                           fill="url(#pat_filtri)"
                           onclick="selectPart('filtri', '2ª Piega: Tasca Filtri (con Zip)', 'sacchetto')"/>
 
-                    <!-- Cerniera Zip orizzontale (nastro, dentini e cursore in tinta con rilievo e ombre) -->
-                    <g class="interactive-part" data-part="zipper"
-                       onclick="event.stopPropagation(); selectPart('zipper', 'Cerniera Zip Orizzontale', 'cerniera')">
-                        <!-- Nastro base della zip -->
-                        <rect x="309" y="441" width="352" height="27" rx="4"
-                              fill="url(#pat_zipper)"
-                              stroke="rgba(0,0,0,0.35)" stroke-width="1"/>
-                        <!-- Cuciture laterali leggere -->
-                        <line x1="314" y1="444.5" x2="656" y2="444.5" stroke="rgba(255,255,255,0.32)" stroke-width="1" stroke-dasharray="4,3"/>
-                        <line x1="314" y1="464.5" x2="656" y2="464.5" stroke="rgba(0,0,0,0.32)" stroke-width="1" stroke-dasharray="4,3"/>
-                        <!-- Canale centrale scuro per dare profondità -->
-                        <rect x="311" y="448.5" width="348" height="12" rx="2" fill="rgba(0,0,0,0.26)"/>
-                        <!-- Dentini in rilievo (stesso colore base + ombre/luci) -->
-                        <rect x="312" y="448.5" width="346" height="12" rx="2" fill="url(#zipTeethRelief)"/>
-                        <!-- Cursore e linguetta in tinta con ombra e bordi luminosi -->
-                        <g style="filter: url(#zipPullShadow);">
-                            <!-- Corpo cursore -->
-                            <rect x="652" y="440" width="24" height="29" rx="5"
-                                  fill="url(#pat_zipper)"
-                                  stroke="rgba(255,255,255,0.48)" stroke-width="1.2"/>
-                            <rect x="652" y="440" width="24" height="29" rx="5"
-                                  fill="rgba(255,255,255,0.10)"
-                                  stroke="rgba(0,0,0,0.45)" stroke-width="0.9"/>
-                            <!-- Ponticello centrale -->
-                            <rect x="660" y="448" width="8" height="13" rx="2"
-                                  fill="rgba(0,0,0,0.28)"
-                                  stroke="rgba(255,255,255,0.35)" stroke-width="0.8"/>
-                            <!-- Linguetta (pull tab) -->
-                            <path d="M 674 446 L 716 449 Q 722 449.5 722 454.5 Q 722 459.5 716 460 L 674 463 Z"
-                                  fill="url(#pat_zipper)"
-                                  stroke="rgba(255,255,255,0.52)" stroke-width="1.2"/>
-                            <path d="M 674 446 L 716 449 Q 722 449.5 722 454.5 Q 722 459.5 716 460 L 674 463 Z"
-                                  fill="rgba(255,255,255,0.12)"
-                                  stroke="rgba(0,0,0,0.42)" stroke-width="0.8"/>
-                            <!-- Foro della linguetta -->
-                            <rect x="698" y="451.5" width="15" height="6" rx="2.5"
-                                  fill="rgba(0,0,0,0.38)"
-                                  stroke="rgba(255,255,255,0.32)" stroke-width="0.7"/>
-                        </g>
-                    </g>
-
-                    <!-- 3ª PIEGA (BASSO): Pannello Cartine (alzata leggermente per chiudere lo spiraglio bianco) -->
+                    <!-- 3ª Piega: Sfondo Cartine -->
                     <path class="interactive-part"
                           data-part="left_panel"
-                          d="M 309 533 L 685 532 L 696 710 Q 702 728 684 724 L 324 722 Q 312 720 311 706 Z"
+                          d="M 310 524 L 348 529 L 374 529 L 395 531 L 412 533 L 433 533 L 452 538 L 471 540 L 495 540 L 514 540 L 531 543 L 548 548 L 562 548 L 574 550 L 588 548 L 595 543 L 612 543 L 631 543 L 650 543 L 669 543 L 688 540 L 693 540 L 695 562 L 698 574 L 698 588 L 698 605 L 700 619 L 700 636 L 700 648 L 702 655 L 707 667 L 710 679 L 710 688 L 710 700 L 705 710 L 698 717 L 686 721 L 676 724 L 664 724 L 652 724 L 636 721 L 621 719 L 600 721 L 586 721 L 552 721 L 531 719 L 505 719 L 474 717 L 452 717 L 431 717 L 410 719 L 393 719 L 379 719 L 362 717 L 345 719 L 331 719 L 319 717 L 314 712 L 312 700 L 310 686 L 312 667 L 312 648 L 312 626 L 312 602 L 310 581 L 310 564 L 310 552 L 310 538 L 310 529 L 310 524 Z"
+                          stroke-linejoin="round"
                           fill="url(#pat_left_panel)"
                           onclick="selectPart('left_panel', '3ª Piega (Sfondo Cartine)', 'sacchetto')"/>
 
-                    <!-- Taschino Porta Cartine (angoli sinistri dritti, angoli destri smussati e fessura ritagliata tramite evenodd) -->
+                    <!-- Taschino Porta Cartine (con asola ritagliata) -->
                     <path class="interactive-part"
                           data-part="cartine"
                           fill-rule="evenodd"
-                          d="M 312 557 L 572 562 Q 584 562 584 574 L 585 702 Q 585 714 573 714 L 316 712 Z M 330 623 Q 330 617 338 617 L 540 623 Q 548 623 548 630 Q 548 636 540 636 L 338 634 Q 330 634 330 623 Z"
+                          d="M 588 576 L 593 590 L 593 605 L 590 621 L 590 638 L 588 660 L 590 686 L 588 698 L 586 714 L 567 717 L 536 714 L 507 714 L 467 712 L 436 712 L 398 712 L 355 707 L 324 705 L 314 693 L 314 671 L 317 657 L 314 633 L 314 621 L 314 619 L 314 614 L 312 588 L 312 567 L 312 548 L 317 543 L 340 545 L 364 548 L 386 548 L 414 552 L 452 557 L 483 560 L 512 562 L 540 564 L 569 567 L 581 569 L 588 571 Z M 318 621 L 334 621 L 350 622 L 366 624 L 388 626 L 413 626 L 434 628 L 454 628 L 471 629 L 486 633 L 500 633 L 516 637 L 532 640 L 538 644 L 536 651 L 518 653 L 482 653 L 450 651 L 420 649 L 389 646 L 361 640 L 339 635 L 323 629 L 320 624 Z"
+                          stroke-linejoin="round"
                           fill="url(#pat_cartine)"
                           onclick="event.stopPropagation(); selectPart('cartine', 'Taschino Porta Cartine', 'sacchetto')"/>
 
-                    <!-- Maschera di ombre reali (pieghe, cuciture, zip e tasche) applicata sopra il render finale -->
+                    <!-- Maschera di ombre reali presa direttamente dalla foto originale -->
                     <image id="shadowMaskOpen"
                            href="img/configuratore/portatabacco-aperto-base.jpg"
                            x="0" y="0" width="1000" height="750"
@@ -780,20 +683,6 @@ function applyFabric(item) {
     const partEl = document.querySelector(`.interactive-part[data-part="${currentSelectedPart}"]`);
     if (partEl) partEl.classList.add('has-fabric');
 
-    // Adatta la linea della piega chiusa alla stoffa scelta (niente riga nera piatta)
-    if (currentSelectedPart === 'outer') {
-        const soft = document.getElementById('flapShadowSoftPath');
-        const tight = document.getElementById('flapShadowTightPath');
-        if (soft) {
-            soft.setAttribute('stroke', 'url(#pat_outer)');
-            soft.setAttribute('stroke-opacity', '0.55');
-        }
-        if (tight) {
-            tight.setAttribute('stroke', 'url(#pat_outer)');
-            tight.setAttribute('stroke-opacity', '0.85');
-        }
-    }
-
     updateBasePhotoVisibility();
     renderFabricGrid();
 }
@@ -806,13 +695,13 @@ function updateBasePhotoVisibility() {
 
     if (groupClosed) {
         const closedDone = Boolean(userSelections['outer']);
-        groupClosed.classList.toggle('hide-base', closedDone);
-        if (shadowClosed) shadowClosed.style.opacity = closedDone ? '0.62' : '0';
+        groupClosed.classList.remove('hide-base');
+        if (shadowClosed) shadowClosed.style.opacity = closedDone ? '0.58' : '0';
     }
     if (groupOpen) {
         const allOpenDone = ['right_flap', 'filtri', 'left_panel', 'cartine'].every(p => Boolean(userSelections[p]));
-        groupOpen.classList.toggle('hide-base', allOpenDone);
-        if (shadowOpen) shadowOpen.style.opacity = allOpenDone ? '0.62' : '0';
+        groupOpen.classList.remove('hide-base');
+        if (shadowOpen) shadowOpen.style.opacity = allOpenDone ? '0.58' : '0';
     }
 }
 
@@ -864,66 +753,259 @@ window.onload = function() {
 
 function initCalibrationTool() {
     const box = document.createElement('div');
-    box.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;background:#1a1a1a;color:#fff;padding:12px 16px;border-radius:12px;font-family:monospace;font-size:12px;z-index:2000;max-height:170px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,0.35);';
-    box.innerHTML = '<div style="margin-bottom:6px;color:#4caf50;font-weight:bold;">MODALITÀ CALIBRAZIONE: trascina i pallini rossi sui bordi della foto e copia i tracciati qui sotto</div><div id="calibOut"></div>';
+    box.style.cssText = 'position:fixed;bottom:14px;left:14px;right:14px;background:#1a1a1a;color:#fff;padding:12px 16px;border-radius:12px;font-family:monospace;font-size:12px;z-index:2000;max-height:210px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,0.35);';
+    box.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+            <span style="color:#4caf50;font-weight:bold;">MODALITÀ CALIBRAZIONE:</span>
+            <select id="calibPartSelect" style="background:#333;color:#fff;border:1px solid #555;padding:4px 8px;border-radius:6px;font-size:12px;"></select>
+            <button type="button" id="calibBtnPen" style="background:#2c5e3b;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:bold;">✏️ Penna: OFF</button>
+            <button type="button" id="calibBtnInsert" style="background:#6a1b9a;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:bold;">➕ Aggiungi punto: OFF</button>
+            <button type="button" id="calibBtnUndo" style="background:#555;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">↩ Annulla punto</button>
+            <button type="button" id="calibBtnClear" style="background:#c62828;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">🗑 Svuota tracciato</button>
+            <button type="button" id="calibBtnCopy" style="background:#1976d2;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;">📋 Copia tutto</button>
+            <span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;">
+                <button type="button" id="calibZoomOut" style="background:#444;color:#fff;border:none;padding:4px 9px;border-radius:6px;cursor:pointer;font-weight:bold;">−</button>
+                <span id="calibZoomVal" style="min-width:44px;text-align:center;color:#4caf50;font-weight:bold;">100%</span>
+                <button type="button" id="calibZoomIn" style="background:#444;color:#fff;border:none;padding:4px 9px;border-radius:6px;cursor:pointer;font-weight:bold;">+</button>
+                <button type="button" id="calibZoomReset" style="background:#555;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;">Reset</button>
+            </span>
+        </div>
+        <div style="font-size:11px;color:#aaa;margin-bottom:6px;">Trascina i <b>pallini rossi</b> per tappare spiragli. Con <b>➕ Aggiungi punto ON</b> (o <b>Shift + clic</b>) inserisci un vertice. <b>Doppio clic</b> per eliminarlo.</div>
+        <div id="calibOut"></div>
+    `;
     document.body.appendChild(box);
 
     const out = document.getElementById('calibOut');
-    const paths = document.querySelectorAll('.overlay-svg path.interactive-part, .overlay-svg path.flap-crease-3d');
+    const sel = document.getElementById('calibPartSelect');
+    const btnPen = document.getElementById('calibBtnPen');
+    const btnInsert = document.getElementById('calibBtnInsert');
+    const btnUndo = document.getElementById('calibBtnUndo');
+    const btnClear = document.getElementById('calibBtnClear');
+    const btnCopy = document.getElementById('calibBtnCopy');
+    const btnZoomIn = document.getElementById('calibZoomIn');
+    const btnZoomOut = document.getElementById('calibZoomOut');
+    const btnZoomReset = document.getElementById('calibZoomReset');
+    const zoomVal = document.getElementById('calibZoomVal');
+    const paths = Array.from(document.querySelectorAll('.overlay-svg path.interactive-part, .overlay-svg path.flap-crease-3d'));
+
+    const previewContainer = document.querySelector('.preview-container');
+    if (previewContainer) {
+        previewContainer.style.overflow = 'auto';
+        previewContainer.style.alignItems = 'flex-start';
+        previewContainer.style.justifyContent = 'flex-start';
+    }
+    const bagStage = document.querySelector('.bag-stage');
+    if (bagStage) {
+        bagStage.style.margin = 'auto';
+        bagStage.style.height = 'auto';
+        bagStage.style.transformOrigin = 'top left';
+        bagStage.style.transition = 'max-width 0.12s ease';
+    }
+
+    let calibZoom = 1;
+    let penMode = false;
+    let insertMode = false;
+    let penPoints = [];
+
+    function getPathLabel(p) {
+        const stage = p.closest('#groupClosed') ? 'CHIUSO' : (p.closest('#groupOpen') ? 'APERTO' : 'VISTA');
+        return `[${stage}] ${p.dataset.part || 'pannello'}`;
+    }
+
+    function applyCalibZoom(newZoom) {
+        calibZoom = Math.max(0.5, Math.min(4, Math.round(newZoom * 100) / 100));
+        if (bagStage) {
+            bagStage.style.maxWidth = Math.round(560 * calibZoom) + 'px';
+        }
+        zoomVal.textContent = Math.round(calibZoom * 100) + '%';
+    }
+
+    btnZoomIn.addEventListener('click', () => applyCalibZoom(calibZoom + 0.5));
+    btnZoomOut.addEventListener('click', () => applyCalibZoom(calibZoom - 0.5));
+    btnZoomReset.addEventListener('click', () => applyCalibZoom(1));
+
+    if (previewContainer) {
+        previewContainer.addEventListener('wheel', e => {
+            if (e.ctrlKey || e.metaKey || e.altKey) {
+                e.preventDefault();
+                applyCalibZoom(calibZoom + (e.deltaY < 0 ? 0.25 : -0.25));
+            }
+        }, { passive: false });
+    }
+
+    paths.forEach((p, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = getPathLabel(p);
+        sel.appendChild(opt);
+    });
+
+    function getActivePath() {
+        const idx = parseInt(sel.value, 10);
+        return (!Number.isNaN(idx) && paths[idx]) ? paths[idx] : paths[0];
+    }
 
     function dump() {
         out.innerHTML = '';
         paths.forEach(p => {
             const row = document.createElement('div');
             row.style.marginBottom = '4px';
-            row.textContent = p.dataset.part + ': d="' + p.getAttribute('d') + '"';
+            row.textContent = getPathLabel(p) + ': d="' + p.getAttribute('d') + '"';
             out.appendChild(row);
         });
     }
 
-    paths.forEach(path => {
-        const svg = path.closest('svg');
-        const tokens = path.getAttribute('d').match(/[A-Za-z]|-?\d+(\.\d+)?/g) || [];
-        let pts = [];
-        for (let i = 0; i < tokens.length; i++) {
-            if (/^-?\d/.test(tokens[i]) && /^-?\d/.test(tokens[i + 1])) {
-                pts.push({ xIdx: i, yIdx: i + 1, x: parseFloat(tokens[i]), y: parseFloat(tokens[i + 1]) });
-                i++;
+    function parseSubpaths(d) {
+        const subpaths = [];
+        (d || '').split(/(?=[Mm])/).forEach(part => {
+            const tokens = part.match(/[A-Za-z]|-?\d+(\.\d+)?/g) || [];
+            const pts = [];
+            for (let i = 0; i < tokens.length; i++) {
+                if (/^-?\d/.test(tokens[i]) && /^-?\d/.test(tokens[i + 1])) {
+                    pts.push({ x: parseFloat(tokens[i]), y: parseFloat(tokens[i + 1]) });
+                    i++;
+                }
             }
-        }
-        pts.forEach(pt => {
-            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            c.setAttribute('cx', pt.x);
-            c.setAttribute('cy', pt.y);
-            c.setAttribute('r', '7');
-            c.setAttribute('fill', '#e53935');
-            c.setAttribute('stroke', '#ffffff');
-            c.setAttribute('stroke-width', '2');
-            c.style.cursor = 'move';
-            c.addEventListener('pointerdown', e => {
-                e.stopPropagation();
-                c.setPointerCapture(e.pointerId);
-                const onMove = ev => {
-                    const rect = svg.getBoundingClientRect();
-                    const nx = Math.round(((ev.clientX - rect.left) / rect.width) * 1000);
-                    const ny = Math.round(((ev.clientY - rect.top) / rect.height) * 750);
-                    tokens[pt.xIdx] = nx;
-                    tokens[pt.yIdx] = ny;
-                    c.setAttribute('cx', nx);
-                    c.setAttribute('cy', ny);
-                    path.setAttribute('d', tokens.join(' '));
-                    dump();
-                };
-                const onUp = () => {
-                    c.removeEventListener('pointermove', onMove);
-                    c.removeEventListener('pointerup', onUp);
-                };
-                c.addEventListener('pointermove', onMove);
-                c.addEventListener('pointerup', onUp);
-            });
-            svg.appendChild(c);
+            if (pts.length) subpaths.push(pts);
         });
+        return subpaths;
+    }
+
+    function buildPathFromSubpaths(subpaths) {
+        return subpaths.map(pts =>
+            pts.map((pt, i) => (i === 0 ? `M ${Math.round(pt.x)} ${Math.round(pt.y)}` : `L ${Math.round(pt.x)} ${Math.round(pt.y)}`)).join(' ') + (pts.length > 2 ? ' Z' : '')
+        ).join(' ');
+    }
+
+    function distToSegmentSq(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return (px - x1) ** 2 + (py - y1) ** 2;
+        let t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
+        return (px - (x1 + t * (x2 - x1))) ** 2 + (py - (y1 + t * (y2 - y1))) ** 2;
+    }
+
+    function insertPointNear(path, nx, ny) {
+        const subpaths = parseSubpaths(path.getAttribute('d'));
+        if (!subpaths.length) return;
+        let best = { dist: Infinity, spIdx: 0, insertAt: 0 };
+        subpaths.forEach((pts, spIdx) => {
+            for (let i = 0; i < pts.length; i++) {
+                const a = pts[i], b = pts[(i + 1) % pts.length];
+                const d = distToSegmentSq(nx, ny, a.x, a.y, b.x, b.y);
+                if (d < best.dist) best = { dist: d, spIdx, insertAt: i + 1 };
+            }
+        });
+        subpaths[best.spIdx].splice(best.insertAt, 0, { x: nx, y: ny });
+        path.setAttribute('d', buildPathFromSubpaths(subpaths));
+        renderHandles();
+        dump();
+    }
+
+    function renderHandles() {
+        document.querySelectorAll('.calib-handle').forEach(el => el.remove());
+        if (penMode) return;
+        const activePath = getActivePath();
+        if (!activePath) return;
+        const svg = activePath.closest('svg');
+        const subpaths = parseSubpaths(activePath.getAttribute('d'));
+        subpaths.forEach((pts, spIdx) => {
+            pts.forEach((pt, ptIdx) => {
+                const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                c.setAttribute('class', 'calib-handle');
+                c.setAttribute('cx', pt.x);
+                c.setAttribute('cy', pt.y);
+                c.setAttribute('r', '5.5');
+                c.setAttribute('fill', '#e53935');
+                c.setAttribute('stroke', '#ffffff');
+                c.setAttribute('stroke-width', '1.8');
+                c.style.cursor = 'move';
+                c.addEventListener('dblclick', e => {
+                    e.stopPropagation();
+                    if (pts.length > 3) {
+                        subpaths[spIdx].splice(ptIdx, 1);
+                        activePath.setAttribute('d', buildPathFromSubpaths(subpaths));
+                        renderHandles();
+                        dump();
+                    }
+                });
+                c.addEventListener('pointerdown', e => {
+                    e.stopPropagation();
+                    c.setPointerCapture(e.pointerId);
+                    const onMove = ev => {
+                        const rect = svg.getBoundingClientRect();
+                        const nx = Math.round(((ev.clientX - rect.left) / rect.width) * 1000);
+                        const ny = Math.round(((ev.clientY - rect.top) / rect.height) * 750);
+                        subpaths[spIdx][ptIdx] = { x: nx, y: ny };
+                        c.setAttribute('cx', nx);
+                        c.setAttribute('cy', ny);
+                        activePath.setAttribute('d', buildPathFromSubpaths(subpaths));
+                        dump();
+                    };
+                    const onUp = () => {
+                        c.removeEventListener('pointermove', onMove);
+                        c.removeEventListener('pointerup', onUp);
+                    };
+                    c.addEventListener('pointermove', onMove);
+                    c.addEventListener('pointerup', onUp);
+                });
+                svg.appendChild(c);
+            });
+        });
+    }
+
+    function updatePenPath() {
+        const path = getActivePath();
+        if (!path || penPoints.length === 0) return;
+        const d = penPoints.map((pt, i) => (i === 0 ? `M ${pt.x} ${pt.y}` : `L ${pt.x} ${pt.y}`)).join(' ') + (penPoints.length > 2 ? ' Z' : '');
+        path.setAttribute('d', d);
+        dump();
+    }
+
+    document.querySelectorAll('.overlay-svg').forEach(svg => {
+        svg.addEventListener('click', e => {
+            const path = getActivePath();
+            if (!path || path.closest('svg') !== svg) return;
+            const rect = svg.getBoundingClientRect();
+            const nx = Math.round(((e.clientX - rect.left) / rect.width) * 1000);
+            const ny = Math.round(((e.clientY - rect.top) / rect.height) * 750);
+            if (penMode) {
+                e.preventDefault(); e.stopPropagation();
+                penPoints.push({ x: nx, y: ny });
+                updatePenPath();
+            } else if (insertMode || e.shiftKey) {
+                e.preventDefault(); e.stopPropagation();
+                insertPointNear(path, nx, ny);
+            }
+        }, true);
     });
+
+    sel.addEventListener('change', () => { penPoints = []; renderHandles(); });
+    btnPen.addEventListener('click', () => {
+        penMode = !penMode;
+        if (penMode) { insertMode = false; btnInsert.textContent = '➕ Aggiungi punto: OFF'; btnInsert.style.background = '#6a1b9a'; }
+        btnPen.textContent = penMode ? '✏️ Penna: ON' : '✏️ Penna: OFF';
+        btnPen.style.background = penMode ? '#e65100' : '#2c5e3b';
+        penPoints = [];
+        document.querySelectorAll('.overlay-svg').forEach(svg => { svg.style.cursor = penMode ? 'crosshair' : 'default'; });
+        renderHandles();
+    });
+    btnInsert.addEventListener('click', () => {
+        insertMode = !insertMode;
+        if (insertMode) { penMode = false; btnPen.textContent = '✏️ Penna: OFF'; btnPen.style.background = '#2c5e3b'; }
+        btnInsert.textContent = insertMode ? '➕ Aggiungi punto: ON' : '➕ Aggiungi punto: OFF';
+        btnInsert.style.background = insertMode ? '#8e24aa' : '#6a1b9a';
+        document.querySelectorAll('.overlay-svg').forEach(svg => { svg.style.cursor = insertMode ? 'copy' : 'default'; });
+        renderHandles();
+    });
+    btnUndo.addEventListener('click', () => { if (penPoints.length > 0) { penPoints.pop(); updatePenPath(); } });
+    btnClear.addEventListener('click', () => { penPoints = []; const path = getActivePath(); if (path) { path.setAttribute('d', ''); dump(); } });
+    btnCopy.addEventListener('click', () => {
+        navigator.clipboard?.writeText(paths.map(p => `${getPathLabel(p)}: d="${p.getAttribute('d')}"`).join('\n'));
+        btnCopy.textContent = '✓ Copiato!';
+        setTimeout(() => { btnCopy.textContent = '📋 Copia tutto'; }, 1500);
+    });
+
+    renderHandles();
     dump();
 }
 </script>
